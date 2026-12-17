@@ -163,6 +163,12 @@
             width: 100%;
         }
 
+        #corgi canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
         .runway {
             position: fixed;
             inset: 0;
@@ -641,35 +647,16 @@
                     </g>
                     <mask id="ribs" maskUnits="userSpaceOnUse" x="-265" y="-250" width="530" height="500">
                         <rect x="-265" y="-250" width="530" height="500" fill="white"/>
-                        <g fill="white" stroke="black" stroke-width="2">
+                        <g fill="white" stroke="black" stroke-width="3.5">
                             <use href="#lower"/>
                             <use id="bridge" href="#upper"/>
                         </g>
                     </mask>
                     <g mask="url(#ribs)" pointer-events="none">
-                        <g id="corgi" transform="translate(-10 179)"
-                            fill="currentColor" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round">
-                            <g id="stride">
-                                <path id="tail" d="M-22 -6Q-30 -6 -34 -14C-43 -14 -41 4 -25 5Z"/>
-                                <path id="back-hind" d="M-21 5L-22 21Q-22 25 -13 24Q-10 22 -14 19L-11 5Z"/>
-                                <path id="back-front" d="M9 5L10 21Q12 25 19 23Q21 20 16 18L18 4Z"/>
-                                <path id="hind" d="M-28 1L-26 21Q-26 26 -16 24Q-13 21 -17 18L-14 3Z"/>
-                                <path id="front" d="M12 5L13 22Q14 26 23 24Q26 21 21 18L22 2Z"/>
-                                <path d="M-29 8Q-34 -6 -23 -10Q-17 -12 -3 -10L12 -11L25 -6
-                                    Q27 8 16 12Q9 14 -4 11Q-21 16 -29 8Z"/>
-                                <path fill="var(--blue)" stroke="none" d="M-26 1Q-25 -8 -13 -6L7 -6
-                                    Q4 0 9 5Q-3 0 -13 4Q-21 -1 -26 1"/>
-                                <g id="head">
-                                    <path d="M19 -19Q30 -36 31 -27L30 -15L34 -9L41 -7
-                                        Q40 4 27 4L22 9L12 5L6 0L10 -4L8 -12
-                                        Q1 -33 9 -29L20 -20Z"/>
-                                    <path fill="var(--blue)" stroke="none" d="M10 -13L7 -25Q14 -22 17 -15
-                                        Q21 -18 25 -16L22 -9Q17 -3 13 -3L15 -8Z"/>
-                                    <circle cx="27" cy="-10" r="2.1" fill="var(--blue)" stroke="none"/>
-                                    <path fill="var(--blue)" d="M37 -7H41L39 -4Z"/>
-                                    <path d="M28 -3Q31 1 37 -2" fill="none" stroke-width="1.7" stroke-linecap="round"/>
-                                </g>
-                            </g>
+                        <g id="corgi">
+                            <foreignObject x="-52" y="-52" width="104" height="104">
+                                <canvas width="312" height="312"></canvas>
+                            </foreignObject>
                         </g>
                     </g>
                     <g id="near" pointer-events="none" stroke="var(--blue)" stroke-width="3" paint-order="stroke"></g>
@@ -866,25 +853,94 @@
             }
         }
 
-        // Trace the wheel through the disc centers in running order.
-        const track = document.createElementNS(knot.namespaceURI, "path");
-        const route = [discs[0], ...discs.slice(1).reverse()];
-        const centers = route.map(disc => {
+        // Project a vector onto the plane perpendicular to a unit axis and normalize it.
+        function perpendicular(v, axis) {
+            const along = v.x * axis.x + v.y * axis.y + v.z * axis.z;
+            const x = v.x - along * axis.x;
+            const y = v.y - along * axis.y;
+            const z = v.z - along * axis.z;
+            const length = Math.hypot(x, y, z);
+            return {x: x / length, y: y / length, z: z / length};
+        }
+
+        // Reconstruct the three depth cycles from the projected rib centers.
+        const depthRadius = 70;
+        const pawReach = 31;
+        const tube = [discs[0], ...discs.slice(1).reverse()].map((disc, i) => {
             const {e, f} = disc.transform.baseVal.getItem(0).matrix;
-            return e + " " + f;
+            return {x: e, y: f, z: -depthRadius * Math.cos(6 * Math.PI * i / discs.length)};
         });
-        track.setAttribute("d", "M" + centers.join("L") + "Z");
-        const lap = track.getTotalLength();
-        const trackStart = lap / 12;
-        const point = distance => track.getPointAtLength((distance + lap) % lap);
+
+        // Bank around the inside of the tube, favoring the near and far walls.
+        // Projecting into the rib plane keeps the paws normal to the wall.
+        const radius = discs[0].ry.baseVal.value;
+        const track = tube.map((center, i) => {
+            const back = tube[(i + tube.length - 2) % tube.length];
+            const ahead = tube[(i + 2) % tube.length];
+            const dx = ahead.x - back.x;
+            const dy = ahead.y - back.y;
+            const dz = ahead.z - back.z;
+            const length = Math.hypot(dx, dy, dz);
+            const tangent = {x: dx / length, y: dy / length, z: dz / length};
+            // Sweep farther around the wall on the wide, receding arcs.
+            const bank = 2 + 24 * Math.min(0, tangent.z) ** 2;
+            const down = perpendicular({...center, z: bank * center.z}, tangent);
+            const scale = 1 + 0.25 * center.z / depthRadius;
+            const contact = {
+                x: center.x + radius * down.x,
+                y: center.y + radius * down.y,
+                z: center.z + radius * down.z
+            };
+            const x = contact.x - down.x * pawReach * scale;
+            const y = contact.y - down.y * pawReach * scale;
+            const z = contact.z - down.z * pawReach * scale;
+            return {x, y, z, down, contact, scale, depth: center.z};
+        });
+
+        // Conserve energy along the constrained path. SVG y increases downhill.
+        const crest = Math.min(...track.map(p => p.y));
+        const gravity = 60;
+        const crestSpeed = 150;
+        const speed = p => Math.sqrt(crestSpeed ** 2 + 2 * gravity * (p.y - crest));
+        track.forEach((p, i) => {
+            const back = track[(i + track.length - 2) % track.length];
+            const ahead = track[(i + 2) % track.length];
+            // The spine follows the chord between hind and front paw contacts.
+            p.forward = perpendicular({
+                x: ahead.contact.x - back.contact.x,
+                y: ahead.contact.y - back.contact.y,
+                z: ahead.contact.z - back.contact.z
+            }, p.down);
+
+            // Project the curvature onto the inward wall normal to estimate paw load.
+            const length = Math.hypot(ahead.x - back.x, ahead.y - back.y, ahead.z - back.z);
+            const inward = (2 * p.x - ahead.x - back.x) * p.down.x
+                + (2 * p.y - ahead.y - back.y) * p.down.y
+                + (2 * p.z - ahead.z - back.z) * p.down.z;
+            p.turnLoad = speed(p) ** 2 * 4 * inward / (length ** 2 * gravity);
+        });
+
+        // Integrate travel time and stride in local units once, including the closing segment.
+        track[0].time = 0;
+        track[0].stride = 0;
+        track.push({...track[0]});
+        for (let i = 1; i < track.length; i++) {
+            const a = track[i - 1];
+            const b = track[i];
+            const distance = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+            b.time = a.time + 2 * distance / (speed(a) + speed(b));
+            b.stride = a.stride + 2 * distance / (a.scale + b.scale);
+        }
+        const lap = track.at(-1);
+        const bottom = track.reduce((a, b) => a.y > b.y ? a : b);
         const dog = knot.querySelector("#corgi");
-        const stride = dog.querySelector("#stride");
-        const tail = dog.querySelector("#tail");
-        const head = dog.querySelector("#head");
-        const paws = ["hind", "back-hind", "front", "back-front"].map(id => dog.querySelector("#" + id));
+        const drawDog = createRunner(dog.querySelector("canvas"));
+        let turnAngle = 0;
+        let bankAngle = 0;
         const bridge = knot.querySelector("#bridge");
         let behind = false;
         let strideDistance = 0;
+        let legBend = 0;
         let escapeStart = null;
         let removed = 0;
         let firstDisc = 0;
@@ -908,40 +964,164 @@
         }
 
         function run(elapsed) {
-            // Reach the original pace after four seconds and keep accelerating.
+            // Ease into the loop from rest, then let gravity set the pace.
             const seconds = Math.max(0, elapsed) / 1000;
-            const acceleration = 135 / 4;
-            const traveled = 0.5 * acceleration * seconds * seconds;
-            const distance = (lap - trackStart + traveled) % lap;
-            const center = point(distance);
-            const ahead = point(distance + 9);
-            const back = point(distance - 9);
-            const angle = Math.atan2(ahead.y - back.y, ahead.x - back.x) * 180 / Math.PI;
-            dog.setAttribute("transform", `translate(${center.x} ${center.y}) rotate(${angle})`);
+            const pace = 1 - Math.exp(-seconds / 2);
+            const clock = bottom.time + seconds - 2 * pace;
+            const time = clock % lap.time;
+            const i = track.findIndex(p => p.time > time);
+            const a = track[i - 1];
+            const b = track[i];
+            const t = (time - a.time) / (b.time - a.time);
+            const mix = (from, to) => from + (to - from) * t;
+            const x = mix(a.x, b.x);
+            const y = mix(a.y, b.y);
+            const tx = mix(a.forward.x, b.forward.x);
+            const ty = mix(a.forward.y, b.forward.y);
+            const tz = mix(a.forward.z, b.forward.z);
+            const nx = mix(a.down.x, b.down.x);
+            const ny = mix(a.down.y, b.down.y);
+            const nz = mix(a.down.z, b.down.z);
+            const angle = Math.atan2(ty, tx);
+            turnAngle = Math.atan2(tz, Math.hypot(tx, ty));
+            bankAngle = Math.atan2(nz, tx * ny - ty * nx);
+            const scale = mix(a.scale, b.scale);
+            dog.setAttribute("transform", `translate(${x} ${y}) rotate(${angle * 180 / Math.PI}) scale(${scale})`);
 
-            // The three underpasses are spaced a third of a lap apart.
-            const crossing = Math.cos(6 * Math.PI * distance / lap) > 0.5;
+            const crossing = mix(a.depth, b.depth) < -depthRadius / 2;
             if (behind !== crossing) {
                 bridge.setAttribute("fill", crossing ? "black" : "white");
                 behind = crossing;
             }
 
-            strideDistance = traveled % 50;
-            animateStride(strideDistance);
+            const completed = Math.floor(clock / lap.time);
+            strideDistance = (completed * lap.stride + mix(a.stride, b.stride) - bottom.stride) % 50;
+            // Gravity adds to the load at the bottom and helps carry the dog over the top.
+            const load = mix(a.turnLoad, b.turnLoad) * pace ** 2 + ny;
+            legBend = Math.max(0, Math.min(3, 0.35 * load));
+            drawDog(strideDistance, legBend, turnAngle, bankAngle);
         }
 
-        function animateStride(distance) {
-            const phase = distance * 2 * Math.PI / 50;
-            const bounce = Math.cos(phase * 2);
-            stride.setAttribute("transform", `translate(0 ${3 - 1.6 * bounce}) rotate(${3 * Math.sin(phase)})`);
-            head.setAttribute("transform", `rotate(${4 * bounce} 16 -5)`);
-            tail.setAttribute("transform", `rotate(${19 * Math.sin(phase * 2)} -26 -3)`);
-            paws.forEach((paw, i) => {
-                const swing = phase + (i % 2) * 0.95 + (i < 2 ? 0 : Math.PI);
-                const lift = 3 * Math.max(0, Math.sin(swing));
-                const hip = i < 2 ? -20 : 16;
-                paw.setAttribute("transform", `translate(0 ${-lift}) rotate(${38 * Math.cos(swing)} ${hip} 4)`);
-            });
+        // A small depth buffer lets the muzzle, ears and legs hide each other as
+        // the dog turns. Only the dog is rasterized. The SVG still masks the ribs.
+        function createRunner(canvas) {
+            const context = canvas.getContext("2d");
+            const size = canvas.width;
+            const resolution = size / 104;
+            const frame = context.createImageData(size, size);
+            const pixels = new Uint32Array(frame.data.buffer);
+            const depth = new Float32Array(pixels.length);
+            const colors = getComputedStyle(canvas);
+            context.fillStyle = colors.getPropertyValue("--lime");
+            context.fillRect(0, 0, 1, 1);
+            context.fillStyle = colors.getPropertyValue("--blue");
+            context.fillRect(1, 0, 1, 1);
+            const [lime, blue] = new Uint32Array(context.getImageData(0, 0, 2, 1).data.buffer);
+
+            // Draw only the nearest surface along each camera ray.
+            function sphere(x, y, z, radius, color) {
+                const left = Math.ceil(x - radius);
+                const right = Math.floor(x + radius);
+                const bottom = Math.floor(y + radius);
+                for (let row = Math.ceil(y - radius); row <= bottom; row++) {
+                    const span = radius * radius - (row - y) ** 2;
+                    for (let col = left; col <= right; col++) {
+                        const square = span - (col - x) ** 2;
+                        if (square < 0) continue;
+                        const front = z + Math.sqrt(square);
+                        const index = row * size + col;
+                        if (front > depth[index]) {
+                            depth[index] = front;
+                            pixels[index] = color;
+                        }
+                    }
+                }
+            }
+
+            return function draw(distance, bend = 0, turn = 0, bank = 0) {
+                depth.fill(-Infinity);
+                pixels.fill(0);
+                const phase = distance * 2 * Math.PI / 50;
+                const bounce = Math.cos(2 * phase);
+                const pitch = 0.05 * Math.sin(phase);
+                const ct = Math.cos(turn);
+                const st = Math.sin(turn);
+                const cb = Math.cos(bank);
+                const sb = Math.sin(bank);
+
+                // Local axes are nose, paws and flank. Roll around the spine,
+                // then turn toward the fixed camera before projecting onto SVG.
+                function project([x, y, z, radius]) {
+                    const forward = x * Math.cos(pitch) - y * Math.sin(pitch);
+                    const down = y * Math.cos(pitch) + x * Math.sin(pitch) + 3 + bend - 1.6 * bounce;
+                    const side = down * sb + z * cb;
+                    return [
+                        size / 2 + resolution * (forward * ct - side * st),
+                        size / 2 + resolution * (down * cb - z * sb),
+                        resolution * (forward * st + side * ct),
+                        resolution * radius
+                    ];
+                }
+
+                // Sweep a changing radius between joints to form rounded volumes.
+                function limb(start, end, color = lime) {
+                    const [x, y, z, r] = project(start);
+                    if (!end) return sphere(x, y, z, r, color);
+                    const [u, v, w, s] = project(end);
+                    const steps = Math.max(1, Math.ceil(Math.hypot(u - x, v - y, w - z) / resolution));
+                    for (let i = 0; i <= steps; i++) {
+                        const t = i / steps;
+                        sphere(x + (u - x) * t, y + (v - y) * t, z + (w - z) * t, r + (s - r) * t, color);
+                    }
+                }
+
+                limb([-19, 0, 0, 12], [14, 0, 0, 11]);
+                const wag = Math.sin(phase * 2);
+                const tail = [-34, -5 - 3 * wag, 4 * wag, 5];
+                limb([-25, -1, 0, 5], tail);
+                limb(tail, [-34, -12 - 3 * wag, 5 * wag, 3.5]);
+
+                for (const side of [-1, 1]) {
+                    limb([-15, -3, side * 7, 5.6], [1, -3, side * 7, 4.8], blue);
+                    for (const hip of [-19, 16]) {
+                        const swing = phase + (side < 0 ? 0.95 : 0) + (hip > 0 ? Math.PI : 0);
+                        const angle = 0.66 * Math.cos(swing);
+                        const x = hip - 16 * Math.sin(angle);
+                        const y = 4 + (16 - bend) * Math.cos(angle) - 3 * Math.max(0, Math.sin(swing));
+                        const z = side * 6;
+                        limb([hip, 4, z, 5.5], [x, y, z, 4]);
+                        limb([x, y, z, 4], [x + 4, y + 1, z, 3.5]);
+                    }
+                }
+
+                const h = -9 + bounce;
+                limb([15, -4, 0, 11], [21, h, 0, 13]);
+                for (const side of [-1, 1]) {
+                    limb([19, h - 8, side * 8, 6.5], [16, h - 20, side * 13, 3]);
+                    limb([23, h - 10, side * 8, 3.5], [19, h - 18, side * 12, 1.5], blue);
+                    limb([31, h - 1, side * 7.5, 2.5], null, blue);
+                }
+                limb([29, h + 5, 0, 8], [35, h + 5, 0, 5]);
+                limb([38, h + 3, -1, 2.5], [38, h + 3, 1, 2.5], blue);
+
+                // Ink the silhouette and the edges where one body part hides another.
+                for (let i = 0; i < pixels.length; i++) {
+                    if (!pixels[i]) {
+                        const border = 2 * resolution;
+                        if (depth[i - border] > -Infinity || depth[i + border] > -Infinity ||
+                            depth[i - size * border] > -Infinity || depth[i + size * border] > -Infinity) {
+                            pixels[i] = blue;
+                        }
+                        continue;
+                    }
+                    const edge = depth[i] - 4 * resolution;
+                    if (depth[i - resolution] < edge || depth[i + resolution] < edge ||
+                        depth[i - size * resolution] < edge || depth[i + size * resolution] < edge) {
+                        pixels[i] = blue;
+                    }
+                }
+                context.putImageData(frame, 0, 0);
+            };
         }
 
         let stage;
@@ -972,7 +1152,7 @@
             // Keep the paws on the underscore's baseline for the entire run.
             const y = target.top - 27 * scale;
             dog.setAttribute("transform", `translate(${x} ${y}) scale(${-scale} ${scale})`);
-            animateStride((progress - 1) * duration * 0.21 - 12.5);
+            drawDog((progress - 1) * duration * 0.21 - 12.5);
 
             // Settle into the sleeping pose without moving or resizing the runner.
             if (progress === 1) {
@@ -1011,10 +1191,12 @@
             // Accelerate along the dog's local X axis, even when upside down.
             const seconds = (elapsed - launchTime) / 1000;
             const distance = 120 * seconds + 130 * seconds * seconds;
+            // Straighten out of the turn without snapping to a full side view.
+            const turn = Math.exp(-6 * seconds);
             const pose = launch.translate(distance, 0);
             dog.setAttribute("transform", pose.toString());
-            animateStride(strideDistance + 190 * seconds);
-            const margin = 60 * Math.hypot(pose.a, pose.b);
+            drawDog(strideDistance + 190 * seconds, legBend * turn, turnAngle * turn, bankAngle * turn);
+            const margin = 60 * Math.hypot(pose.c, pose.d);
             if (pose.e < -margin || pose.e > innerWidth + margin ||
                 pose.f < -margin || pose.f > innerHeight + margin) {
                 returnTime = elapsed + 1000;
