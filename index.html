@@ -809,7 +809,11 @@
         let behind = false;
 
         function run(elapsed) {
-            const distance = (lap - trackStart + elapsed * 0.135) % lap;
+            // Reach the original pace after four seconds and keep accelerating.
+            const seconds = Math.max(0, elapsed) / 1000;
+            const acceleration = 135 / 4;
+            const traveled = 0.5 * acceleration * seconds * seconds;
+            const distance = (lap - trackStart + traveled) % lap;
             const center = point(distance);
             const ahead = point(distance + 9);
             const back = point(distance - 9);
@@ -823,7 +827,7 @@
                 behind = crossing;
             }
 
-            const phase = elapsed * 2 * Math.PI / 370;
+            const phase = (traveled % 50) * 2 * Math.PI / 50;
             const bounce = Math.cos(phase * 2);
             stride.setAttribute("transform", `translate(0 ${3 - 1.6 * bounce}) rotate(${3 * Math.sin(phase)})`);
             head.setAttribute("transform", `rotate(${4 * bounce} 16 -5)`);
