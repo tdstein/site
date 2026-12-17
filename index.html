@@ -163,12 +163,6 @@
             width: 100%;
         }
 
-        #corgi canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-        }
-
         .runway {
             position: fixed;
             inset: 0;
@@ -535,11 +529,7 @@
                         </g>
                     </mask>
                     <g mask="url(#ribs)" pointer-events="none">
-                        <g id="corgi">
-                            <foreignObject x="-52" y="-52" width="104" height="104">
-                                <canvas width="312" height="312"></canvas>
-                            </foreignObject>
-                        </g>
+                        <image id="corgi" x="-52" y="-52" width="104" height="104"/>
                     </g>
                     <g id="near" pointer-events="none" stroke="var(--blue)" stroke-width="3" paint-order="stroke"></g>
                 </svg>
@@ -894,7 +884,7 @@
         const lap = track.at(-1);
         const bottom = track.reduce((a, b) => a.y > b.y ? a : b);
         const dog = knot.querySelector("#corgi");
-        const drawDog = createRunner(dog.querySelector("canvas"));
+        const drawDog = createRunner(dog);
         let turnAngle = 0;
         let bankAngle = 0;
         const bridge = knot.querySelector("#bridge");
@@ -964,14 +954,18 @@
 
         // A small depth buffer lets the muzzle, ears and legs hide each other as
         // the dog turns. Only the dog is rasterized. The SVG still masks the ribs.
-        function createRunner(canvas) {
+        function createRunner(sprite) {
+            // Safari can paint a foreignObject canvas outside its SVG transform.
+            // Keep the canvas offscreen and let SVG position and mask the image.
+            const canvas = document.createElement("canvas");
+            canvas.width = canvas.height = 312;
             const context = canvas.getContext("2d");
             const size = canvas.width;
             const resolution = size / 104;
             const frame = context.createImageData(size, size);
             const pixels = new Uint32Array(frame.data.buffer);
             const depth = new Float32Array(pixels.length);
-            const colors = getComputedStyle(canvas);
+            const colors = getComputedStyle(sprite);
             context.fillStyle = colors.getPropertyValue("--lime");
             context.fillRect(0, 0, 1, 1);
             context.fillStyle = colors.getPropertyValue("--blue");
@@ -1081,6 +1075,7 @@
                     }
                 }
                 context.putImageData(frame, 0, 0);
+                sprite.setAttribute("href", canvas.toDataURL());
             };
         }
 
