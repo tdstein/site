@@ -1,76 +1,613 @@
-<!DOCTYPE HTML>
-<html>
+<!DOCTYPE html>
+<html lang="en">
 
 <head>
     <title>Taylor Steinberg</title>
 
-    <meta charset="UTF-16">
-    <meta name="description" content="This is the personal website of Taylor Steinberg">
+    <meta charset="UTF-8">
+    <meta name="description" content="Taylor Steinberg, software engineer and data scientist. Creator of the Posit SDK.">
     <meta name="author" content="Taylor Steinberg">
     <meta name="robots" content="index, follow" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="https://www.gravatar.com/avatar/e041ed9b4032e148f7a3c7ae77ea0886">
 
     <style>
-        html {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-            padding: 1em;
+
+        :root {
+            --blue: #2334ec;
+            --lime: #d1ff45;
+            --paper: #faf9f1;
         }
 
         body {
-            padding: 0 20%;
-            float: left;
-            width: 60%;
+            margin: 0;
+            background: var(--paper);
+            color: #101125;
+            font: 1.125rem/1.55 Arial, sans-serif;
         }
 
-        @media screen and (max-width: 800px) {
-            body {
-                float: none;
-                width: auto;
-                padding: 0;
+        header {
+            background: var(--blue);
+            color: white;
+        }
+
+        nav, .hero, section, footer {
+            width: min(88%, 1200px);
+            margin: auto;
+        }
+
+        nav, footer {
+            display: flex;
+            align-items: center;
+            gap: 1.4em;
+            padding: 1.6em 0;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        nav {
+            border-bottom: 1px solid #ffffff66;
+        }
+
+        nav strong {
+            margin-right: auto;
+            font: bold 2em/1 Arial, sans-serif;
+            letter-spacing: -0.1em;
+        }
+
+        nav strong::after {
+            content: "";
+            display: inline-block;
+            width: 0.45em;
+            height: 0.12em;
+            margin-left: 0.14em;
+            background: var(--lime);
+        }
+
+        header a:hover {
+            color: var(--lime);
+        }
+
+        nav svg {
+            display: block;
+            filter: invert(1);
+        }
+
+        nav a:hover svg {
+            transform: translateY(-3px);
+        }
+
+        a {
+            color: inherit;
+            text-underline-offset: 0.18em;
+        }
+
+        nav a, li > a {
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: var(--blue);
+            text-decoration: underline;
+        }
+
+        .hero {
+            position: relative;
+            padding: clamp(4rem, 7vw, 6rem) 0;
+        }
+
+        .hero svg {
+            position: absolute;
+            right: -3%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 45%;
+            color: var(--lime);
+        }
+
+        .label, small, footer {
+            font: bold 0.8rem/1.5 ui-monospace, monospace;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .label {
+            color: var(--lime);
+        }
+
+        h1, h2 {
+            letter-spacing: -0.08em;
+            line-height: 0.88;
+            margin: 0;
+        }
+
+        h1 {
+            font-size: min(12vw, 164px);
+            margin: 0.17em 0 0.25em -0.055em;
+        }
+
+        .hero p {
+            max-width: min(52%, 39ch);
+            margin: 0;
+            font-size: clamp(1.15rem, 1.8vw, 1.55rem);
+            line-height: 1.35;
+            letter-spacing: -0.025em;
+        }
+
+        section {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            padding: 4rem 0;
+        }
+
+        section + section {
+            border-top: 2px solid;
+        }
+
+        h2 {
+            font-size: clamp(3rem, 5vw, 5rem);
+        }
+
+        h3 {
+            font-size: 1.55rem;
+            letter-spacing: -0.04em;
+            margin: 2rem 0 0.5rem;
+        }
+
+        h3:first-child, p {
+            margin-top: 0;
+        }
+
+        section p {
+            max-width: 62ch;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        li {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.5em;
+            padding: 1em 0;
+            border-bottom: 1px solid #cbcbce;
+        }
+
+        li:first-child {
+            padding-top: 0;
+        }
+
+        li > a {
+            font-weight: bold;
+            letter-spacing: -0.025em;
+        }
+
+        li > a::after {
+            content: " ↗";
+            color: var(--blue);
+        }
+
+        small {
+            text-align: right;
+        }
+
+        footer {
+            justify-content: space-between;
+            border-top: 2px solid;
+        }
+
+        @media (max-width: 800px) {
+            nav {
+                font-size: 0.875rem;
+                gap: 0.95em;
             }
-        }
 
-        p {
-            line-height: 1.5em;
+            nav svg {
+                width: 20px;
+            }
+
+            .hero {
+                padding: 3rem 0 1rem;
+            }
+
+            h1 {
+                font-size: 20vw;
+            }
+
+            .hero p {
+                max-width: 36ch;
+            }
+
+            .hero svg {
+                position: static;
+                display: block;
+                transform: none;
+                width: min(82%, 22rem);
+                margin: 1rem auto 0;
+            }
+
+            section {
+                display: block;
+                padding: 2.5rem 0;
+            }
+
+            h2 {
+                margin-bottom: 2rem;
+            }
+
+            li {
+                display: block;
+            }
+
+            small {
+                display: block;
+                text-align: left;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <nav>
-        <a href="./index.html">Home</a> |
-        <a href="https://blog.taylorsteinberg.com">Blog</a> |
-        <a href="https://github.com/tdstein/">GitHub</a> |
-        <a href="https://www.linkedin.com/in/tdstein/">LinkedIn</a>
-    </nav>
+    <header id="top">
+        <nav>
+            <strong>TS</strong>
+            <a href="#work">Work</a>
+            <a href="#writing">Writing</a>
+            <a href="#videos">Videos</a>
+            <a href="https://github.com/tdstein/" aria-label="GitHub" title="GitHub">
+                <svg width="24" height="24" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38
+                        0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13
+                        -.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66
+                        .07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15
+                        -.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.86
+                        c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12
+                        .51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48
+                        0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8
+                        c0-4.42-3.58-8-8-8Z"/>
+                </svg>
+            </a>
+            <a href="https://www.linkedin.com/in/tdstein/" aria-label="LinkedIn" title="LinkedIn">
+                <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect width="24" height="24" rx="1.8"/>
+                    <circle cx="5.35" cy="5.4" r="2.07" fill="white"/>
+                    <path fill="white" d="M3.56 9h3.58v11.45H3.56zM9.37 9h3.41v1.56h.05
+                        c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28H16.9v-5.57
+                        c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.37z"/>
+                </svg>
+            </a>
+        </nav>
 
-    <h1>Taylor Steinberg</h1>
+        <div class="hero">
+            <div class="label">Software engineer / Data scientist</div>
+            <h1>Taylor<br> Steinberg</h1>
+            <p>I build tools for people who work with data. You might know me from Posit.</p>
+            <svg viewBox="-265 -250 530 500" aria-hidden="true" fill="currentColor">
+                <defs>
+                    <path id="spark" d="M0 -28 Q2 -2 25 0 Q2 2 0 28 Q-2 2 -25 0 Q-2 -2 0 -28"/>
+                </defs>
+                <use href="#spark" x="-184" y="-171"/>
+                <use href="#spark" x="188" y="154"/>
+                <use href="#spark" transform="translate(222 115) scale(.45)"/>
+                <g fill="var(--blue)" stroke="currentColor" stroke-width="2">
+                    <ellipse rx="0.0" ry="54" transform="translate(-121.1 41.5) rotate(-140.8)"/>
+                    <ellipse rx="0.0" ry="54" transform="translate(24.6 -125.6) rotate(-20.8)"/>
+                    <ellipse rx="0.0" ry="54" transform="translate(96.5 84.1) rotate(99.2)"/>
+                    <ellipse rx="3.8" ry="54" transform="translate(-129.0 34.4) rotate(-135.5)"/>
+                    <ellipse rx="3.8" ry="54" transform="translate(34.8 -128.9) rotate(-15.5)"/>
+                    <ellipse rx="3.8" ry="54" transform="translate(94.3 94.6) rotate(104.5)"/>
+                    <ellipse rx="4.1" ry="54" transform="translate(97.7 73.9) rotate(94.2)"/>
+                    <ellipse rx="4.1" ry="54" transform="translate(-112.8 47.7) rotate(-145.8)"/>
+                    <ellipse rx="4.1" ry="54" transform="translate(15.1 -121.5) rotate(-25.8)"/>
+                    <ellipse rx="7.3" ry="54" transform="translate(91.0 105.1) rotate(109.9)"/>
+                    <ellipse rx="7.3" ry="54" transform="translate(-136.5 26.3) rotate(-130.1)"/>
+                    <ellipse rx="8.3" ry="54" transform="translate(-104.3 52.9) rotate(-150.5)"/>
+                    <ellipse rx="8.3" ry="54" transform="translate(98.0 63.9) rotate(89.5)"/>
+                    <ellipse rx="7.3" ry="54" transform="translate(45.5 -131.4) rotate(-10.1)"/>
+                    <ellipse rx="8.3" ry="54" transform="translate(6.3 -116.8) rotate(-30.5)"/>
+                    <ellipse rx="10.5" ry="54" transform="translate(56.6 -132.8) rotate(-4.5)"/>
+                    <ellipse rx="10.5" ry="54" transform="translate(86.7 115.4) rotate(115.5)"/>
+                    <ellipse rx="10.5" ry="54" transform="translate(-143.3 17.4) rotate(-124.5)"/>
+                    <ellipse rx="12.6" ry="54" transform="translate(-1.8 -111.6) rotate(-35.0)"/>
+                    <ellipse rx="12.6" ry="54" transform="translate(-95.8 57.3) rotate(-155.0)"/>
+                    <ellipse rx="12.6" ry="54" transform="translate(97.5 54.3) rotate(85.0)"/>
+                    <ellipse rx="13.4" ry="54" transform="translate(81.3 125.6) rotate(121.2)"/>
+                    <ellipse rx="13.4" ry="54" transform="translate(-149.4 7.6) rotate(-118.8)"/>
+                    <ellipse rx="13.4" ry="54" transform="translate(68.1 -133.1) rotate(1.2)"/>
+                    <ellipse rx="17.0" ry="54" transform="translate(-87.3 60.9) rotate(-159.2)"/>
+                    <ellipse rx="17.0" ry="54" transform="translate(96.4 45.1) rotate(80.8)"/>
+                    <ellipse rx="17.0" ry="54" transform="translate(-9.1 -106.1) rotate(-39.2)"/>
+                    <ellipse rx="21.2" ry="54" transform="translate(94.7 36.5) rotate(76.9)"/>
+                    <ellipse rx="16.0" ry="54" transform="translate(-154.5 -2.9) rotate(-112.9)"/>
+                    <ellipse rx="16.0" ry="54" transform="translate(79.8 -132.3) rotate(7.1)"/>
+                    <ellipse rx="21.2" ry="54" transform="translate(-79.0 63.7) rotate(-163.1)"/>
+                    <ellipse rx="16.0" ry="54" transform="translate(74.7 135.2) rotate(127.1)"/>
+                    <ellipse rx="21.2" ry="54" transform="translate(-15.7 -100.3) rotate(-43.1)"/>
+                    <ellipse rx="25.3" ry="54" transform="translate(92.6 28.5) rotate(73.5)"/>
+                    <ellipse rx="25.3" ry="54" transform="translate(-21.6 -94.4) rotate(-46.5)"/>
+                    <ellipse rx="18.3" ry="54" transform="translate(67.0 144.3) rotate(133.1)"/>
+                    <ellipse rx="18.3" ry="54" transform="translate(-158.5 -14.1) rotate(-106.9)"/>
+                    <ellipse rx="25.3" ry="54" transform="translate(-70.9 65.9) rotate(-166.5)"/>
+                    <ellipse rx="18.3" ry="54" transform="translate(91.5 -130.2) rotate(13.1)"/>
+                    <ellipse rx="20.2" ry="54" transform="translate(103.1 -126.9) rotate(19.2)"/>
+                    <ellipse rx="29.1" ry="54" transform="translate(-26.9 -88.5) rotate(-49.5)"/>
+                    <ellipse rx="20.2" ry="54" transform="translate(58.3 152.7) rotate(139.2)"/>
+                    <ellipse rx="20.2" ry="54" transform="translate(-161.4 -25.8) rotate(-100.8)"/>
+                    <ellipse rx="29.1" ry="54" transform="translate(-63.2 67.6) rotate(-169.5)"/>
+                    <ellipse rx="29.1" ry="54" transform="translate(90.1 21.0) rotate(70.5)"/>
+                    <ellipse rx="21.9" ry="54" transform="translate(114.4 -122.2) rotate(25.5)"/>
+                    <ellipse rx="21.9" ry="54" transform="translate(48.7 160.2) rotate(145.5)"/>
+                    <ellipse rx="21.9" ry="54" transform="translate(-163.0 -37.9) rotate(-94.5)"/>
+                    <ellipse rx="32.5" ry="54" transform="translate(87.5 14.0) rotate(68.1)"/>
+                    <ellipse rx="32.5" ry="54" transform="translate(-55.9 68.8) rotate(-171.9)"/>
+                    <ellipse rx="32.5" ry="54" transform="translate(-31.6 -82.8) rotate(-51.9)"/>
+                    <ellipse rx="23.3" ry="54" transform="translate(125.2 -116.3) rotate(31.8)"/>
+                    <ellipse rx="23.3" ry="54" transform="translate(38.2 166.6) rotate(151.8)"/>
+                    <ellipse rx="23.3" ry="54" transform="translate(-163.3 -50.2) rotate(-88.2)"/>
+                    <ellipse rx="35.6" ry="54" transform="translate(-48.9 69.6) rotate(-173.7)"/>
+                    <ellipse rx="35.6" ry="54" transform="translate(84.8 7.6) rotate(66.3)"/>
+                    <ellipse rx="35.6" ry="54" transform="translate(-35.8 -77.2) rotate(-53.7)"/>
+                    <ellipse rx="24.5" ry="54" transform="translate(135.3 -109.2) rotate(38.2)"/>
+                    <ellipse rx="38.1" ry="54" transform="translate(82.1 1.6) rotate(65.3)"/>
+                    <ellipse rx="24.5" ry="54" transform="translate(26.9 171.8) rotate(158.2)"/>
+                    <ellipse rx="38.1" ry="54" transform="translate(-42.4 70.3) rotate(-174.7)"/>
+                    <ellipse rx="24.5" ry="54" transform="translate(-162.2 -62.6) rotate(-81.8)"/>
+                    <ellipse rx="38.1" ry="54" transform="translate(-39.7 -71.9) rotate(-54.7)"/>
+                    <ellipse rx="25.5" ry="54" transform="translate(144.7 -101.0) rotate(44.7)"/>
+                    <ellipse rx="40.2" ry="54" transform="translate(-43.2 -66.8) rotate(-55.0)"/>
+                    <ellipse rx="40.2" ry="54" transform="translate(-36.2 70.8) rotate(-175.0)"/>
+                    <ellipse rx="40.2" ry="54" transform="translate(79.5 -4.0) rotate(65.0)"/>
+                    <ellipse rx="25.5" ry="54" transform="translate(-159.8 -74.8) rotate(-75.3)"/>
+                    <ellipse rx="25.5" ry="54" transform="translate(15.1 175.8) rotate(164.7)"/>
+                    <ellipse rx="26.2" ry="54" transform="translate(2.8 178.4) rotate(171.3)"/>
+                    <ellipse rx="26.2" ry="54" transform="translate(-155.9 -86.7) rotate(-68.7)"/>
+                    <ellipse rx="41.9" ry="54" transform="translate(-30.4 71.4) rotate(-174.5)"/>
+                    <ellipse rx="26.2" ry="54" transform="translate(153.1 -91.6) rotate(51.3)"/>
+                    <ellipse rx="41.9" ry="54" transform="translate(77.0 -9.3) rotate(65.5)"/>
+                    <ellipse rx="41.9" ry="54" transform="translate(-46.6 -62.0) rotate(-54.5)"/>
+                    <ellipse rx="26.7" ry="54" transform="translate(-9.7 179.6) rotate(177.8)"/>
+                    <ellipse rx="43.0" ry="54" transform="translate(-24.9 72.0) rotate(-173.2)"/>
+                    <ellipse rx="26.7" ry="54" transform="translate(-150.7 -98.2) rotate(-62.2)"/>
+                    <ellipse rx="43.0" ry="54" transform="translate(74.8 -14.4) rotate(66.8)"/>
+                    <ellipse rx="26.7" ry="54" transform="translate(160.4 -81.4) rotate(57.8)"/>
+                    <ellipse rx="43.0" ry="54" transform="translate(-49.9 -57.6) rotate(-53.2)"/>
+                    <ellipse rx="27.0" ry="54" transform="translate(166.5 -70.3) rotate(64.5)"/>
+                    <ellipse rx="27.0" ry="54" transform="translate(-22.3 179.3) rotate(-175.5)"/>
+                    <ellipse rx="27.0" ry="54" transform="translate(-144.1 -109.0) rotate(-55.5)"/>
+                    <ellipse rx="43.7" ry="54" transform="translate(72.8 -19.4) rotate(68.8)"/>
+                    <ellipse rx="43.7" ry="54" transform="translate(-53.2 -53.3) rotate(-51.2)"/>
+                    <ellipse rx="43.7" ry="54" transform="translate(-19.6 72.7) rotate(-171.2)"/>
+                    <ellipse rx="27.1" ry="54" transform="translate(-34.8 177.6) rotate(-168.9)"/>
+                    <ellipse rx="27.1" ry="54" transform="translate(-136.4 -119.0) rotate(-48.9)"/>
+                    <ellipse rx="27.1" ry="54" transform="translate(171.2 -58.7) rotate(71.1)"/>
+                    <ellipse rx="43.9" ry="54" transform="translate(-14.4 73.6) rotate(-168.9)"/>
+                    <ellipse rx="43.9" ry="54" transform="translate(71.0 -24.3) rotate(71.1)"/>
+                    <ellipse rx="43.9" ry="54" transform="translate(-56.5 -49.3) rotate(-48.9)"/>
+                    <ellipse rx="43.7" ry="54" transform="translate(69.4 -29.3) rotate(73.4)"/>
+                    <ellipse rx="27.0" ry="54" transform="translate(-127.6 -128.0) rotate(-42.3)"/>
+                    <ellipse rx="43.7" ry="54" transform="translate(-9.3 74.7) rotate(-166.6)"/>
+                    <ellipse rx="27.0" ry="54" transform="translate(174.6 -46.5) rotate(77.7)"/>
+                    <ellipse rx="27.0" ry="54" transform="translate(-47.1 174.5) rotate(-162.3)"/>
+                    <ellipse rx="43.7" ry="54" transform="translate(-60.1 -45.4) rotate(-46.6)"/>
+                    <ellipse rx="26.7" ry="54" transform="translate(-58.8 169.9) rotate(-155.7)"/>
+                    <ellipse rx="26.7" ry="54" transform="translate(-117.8 -135.9) rotate(-35.7)"/>
+                    <ellipse rx="43.0" ry="54" transform="translate(-4.1 76.0) rotate(-164.7)"/>
+                    <ellipse rx="26.7" ry="54" transform="translate(176.6 -34.0) rotate(84.3)"/>
+                    <ellipse rx="43.0" ry="54" transform="translate(-63.8 -41.6) rotate(-44.7)"/>
+                    <ellipse rx="43.0" ry="54" transform="translate(67.9 -34.5) rotate(75.3)"/>
+                    <ellipse rx="41.9" ry="54" transform="translate(-67.8 -37.7) rotate(-43.3)"/>
+                    <ellipse rx="26.2" ry="54" transform="translate(-107.1 -142.7) rotate(-29.1)"/>
+                    <ellipse rx="26.2" ry="54" transform="translate(177.1 -21.5) rotate(90.9)"/>
+                    <ellipse rx="41.9" ry="54" transform="translate(1.2 77.6) rotate(-163.3)"/>
+                    <ellipse rx="41.9" ry="54" transform="translate(66.6 -39.9) rotate(76.7)"/>
+                    <ellipse rx="26.2" ry="54" transform="translate(-70.0 164.1) rotate(-149.1)"/>
+                    <ellipse rx="25.5" ry="54" transform="translate(-80.3 157.1) rotate(-142.5)"/>
+                    <ellipse rx="40.2" ry="54" transform="translate(-72.1 -33.7) rotate(-42.8)"/>
+                    <ellipse rx="40.2" ry="54" transform="translate(6.8 79.3) rotate(-162.8)"/>
+                    <ellipse rx="25.5" ry="54" transform="translate(176.2 -8.9) rotate(97.5)"/>
+                    <ellipse rx="25.5" ry="54" transform="translate(-95.8 -148.1) rotate(-22.5)"/>
+                    <ellipse rx="40.2" ry="54" transform="translate(65.3 -45.5) rotate(77.2)"/>
+                    <ellipse rx="24.5" ry="54" transform="translate(-89.8 148.9) rotate(-136.0)"/>
+                    <ellipse rx="38.1" ry="54" transform="translate(63.9 -51.6) rotate(76.9)"/>
+                    <ellipse rx="24.5" ry="54" transform="translate(173.9 3.3) rotate(104.0)"/>
+                    <ellipse rx="38.1" ry="54" transform="translate(12.7 81.1) rotate(-163.1)"/>
+                    <ellipse rx="24.5" ry="54" transform="translate(-84.1 -152.2) rotate(-16.0)"/>
+                    <ellipse rx="38.1" ry="54" transform="translate(-76.6 -29.5) rotate(-43.1)"/>
+                    <ellipse rx="23.3" ry="54" transform="translate(-98.2 139.8) rotate(-129.6)"/>
+                    <ellipse rx="23.3" ry="54" transform="translate(-72.0 -155.0) rotate(-9.6)"/>
+                    <ellipse rx="23.3" ry="54" transform="translate(170.2 15.2) rotate(110.4)"/>
+                    <ellipse rx="35.6" ry="54" transform="translate(19.0 83.0) rotate(-164.1)"/>
+                    <ellipse rx="35.6" ry="54" transform="translate(62.3 -58.0) rotate(75.9)"/>
+                    <ellipse rx="35.6" ry="54" transform="translate(-81.4 -25.0) rotate(-44.1)"/>
+                    <ellipse rx="21.9" ry="54" transform="translate(-59.7 -156.4) rotate(-3.3)"/>
+                    <ellipse rx="32.5" ry="54" transform="translate(-86.3 -20.1) rotate(-45.9)"/>
+                    <ellipse rx="21.9" ry="54" transform="translate(-105.5 129.9) rotate(-123.3)"/>
+                    <ellipse rx="21.9" ry="54" transform="translate(165.3 26.5) rotate(116.7)"/>
+                    <ellipse rx="32.5" ry="54" transform="translate(25.8 84.8) rotate(-165.9)"/>
+                    <ellipse rx="32.5" ry="54" transform="translate(60.5 -64.7) rotate(74.1)"/>
+                    <ellipse rx="20.2" ry="54" transform="translate(159.2 37.0) rotate(123.0)"/>
+                    <ellipse rx="29.1" ry="54" transform="translate(33.0 86.4) rotate(-168.4)"/>
+                    <ellipse rx="20.2" ry="54" transform="translate(-111.7 119.4) rotate(-117.0)"/>
+                    <ellipse rx="20.2" ry="54" transform="translate(-47.5 -156.4) rotate(3.0)"/>
+                    <ellipse rx="29.1" ry="54" transform="translate(58.4 -71.8) rotate(71.6)"/>
+                    <ellipse rx="29.1" ry="54" transform="translate(-91.4 -14.6) rotate(-48.4)"/>
+                    <ellipse rx="18.3" ry="54" transform="translate(-116.6 108.4) rotate(-110.9)"/>
+                    <ellipse rx="18.3" ry="54" transform="translate(-35.6 -155.1) rotate(9.1)"/>
+                    <ellipse rx="18.3" ry="54" transform="translate(152.1 46.8) rotate(129.1)"/>
+                    <ellipse rx="25.3" ry="54" transform="translate(40.8 87.8) rotate(-171.3)"/>
+                    <ellipse rx="25.3" ry="54" transform="translate(55.7 -79.2) rotate(68.7)"/>
+                    <ellipse rx="25.3" ry="54" transform="translate(-96.5 -8.6) rotate(-51.3)"/>
+                    <ellipse rx="16.0" ry="54" transform="translate(-23.9 -152.6) rotate(15.1)"/>
+                    <ellipse rx="16.0" ry="54" transform="translate(144.1 55.6) rotate(135.1)"/>
+                    <ellipse rx="16.0" ry="54" transform="translate(-120.2 97.0) rotate(-104.9)"/>
+                    <ellipse rx="21.2" ry="54" transform="translate(49.1 88.9) rotate(-174.8)"/>
+                    <ellipse rx="21.2" ry="54" transform="translate(52.4 -86.9) rotate(65.2)"/>
+                    <ellipse rx="21.2" ry="54" transform="translate(-101.5 -1.9) rotate(-54.8)"/>
+                    <ellipse rx="13.4" ry="54" transform="translate(-12.8 -149.0) rotate(21.0)"/>
+                    <ellipse rx="13.4" ry="54" transform="translate(135.4 63.4) rotate(141.0)"/>
+                    <ellipse rx="17.0" ry="54" transform="translate(48.5 -94.8) rotate(61.4)"/>
+                    <ellipse rx="17.0" ry="54" transform="translate(-106.3 5.4) rotate(-58.6)"/>
+                    <ellipse rx="17.0" ry="54" transform="translate(57.8 89.4) rotate(-178.6)"/>
+                    <ellipse rx="13.4" ry="54" transform="translate(-122.6 85.6) rotate(-99.0)"/>
+                    <ellipse rx="10.5" ry="54" transform="translate(-123.9 74.2) rotate(-93.3)"/>
+                    <ellipse rx="10.5" ry="54" transform="translate(-2.3 -144.4) rotate(26.7)"/>
+                    <ellipse rx="10.5" ry="54" transform="translate(126.2 70.2) rotate(146.7)"/>
+                    <ellipse rx="12.6" ry="54" transform="translate(43.8 -102.7) rotate(57.2)"/>
+                    <ellipse rx="12.6" ry="54" transform="translate(67.0 89.3) rotate(177.2)"/>
+                    <ellipse rx="12.6" ry="54" transform="translate(-110.8 13.4) rotate(-62.8)"/>
+                    <ellipse rx="8.3" ry="54" transform="translate(38.3 -110.5) rotate(52.7)"/>
+                    <ellipse rx="8.3" ry="54" transform="translate(76.6 88.4) rotate(172.7)"/>
+                    <ellipse rx="7.3" ry="54" transform="translate(-124.0 62.9) rotate(-87.7)"/>
+                    <ellipse rx="7.3" ry="54" transform="translate(116.5 75.9) rotate(152.3)"/>
+                    <ellipse rx="7.3" ry="54" transform="translate(7.5 -138.8) rotate(32.3)"/>
+                    <ellipse rx="8.3" ry="54" transform="translate(-114.9 22.1) rotate(-67.3)"/>
+                    <ellipse rx="3.8" ry="54" transform="translate(-123.0 52.0) rotate(-82.3)"/>
+                    <ellipse rx="3.8" ry="54" transform="translate(106.5 80.5) rotate(157.7)"/>
+                    <ellipse rx="3.8" ry="54" transform="translate(16.5 -132.5) rotate(37.7)"/>
+                    <ellipse rx="4.1" ry="54" transform="translate(-118.3 31.5) rotate(-72.1)"/>
+                    <ellipse rx="4.1" ry="54" transform="translate(86.5 86.7) rotate(167.9)"/>
+                    <ellipse rx="4.1" ry="54" transform="translate(31.9 -118.2) rotate(47.9)"/>
+                    <ellipse rx="0.0" ry="54" transform="translate(-121.1 41.5) rotate(-77.1)"/>
+                    <ellipse rx="0.0" ry="54" transform="translate(24.6 -125.6) rotate(42.9)"/>
+                    <ellipse rx="0.0" ry="54" transform="translate(96.5 84.1) rotate(162.9)"/>
+                </g>
+            </svg>
+        </div>
+    </header>
 
-    <p>
-        I'm working on Connect at <a href="https://www.posit.co">Posit</a>. I helped build the machine learning and data
-        platform for cancer care at <a href="https://www.crunchbase.com/organization/projectronin">Rōnin</a>. I created
-        full-stack microservices for the Precision Health Cloud at <a
-            href="https://www.crunchbase.com/organization/lifeomic">LifeOmic</a>. I learned data science and applied it
-        to health care cost and quality problems at <a href="https://www.premierinc.com">Premier</a>. I gained
-        expierence as an intern at <a href="https://www.crunchbase.com/organization/rigor">Rigor</a>.
-    </p>
+    <main>
+        <section id="work">
+            <h2>Work</h2>
+            <div>
+                <h3>Tools for Data Science</h3>
+                <p>
+                    Publish a data science artifact and you inherit a few interesting problems.
+                    How do you execute arbitrary code securely? How do you preserve the identity
+                    and permissions of the person running it? How do you scale execution across
+                    thousands of users? And when something inevitably breaks, how do you know why?
+                </p>
+                <p>
+                    Those questions kept me busy for four years at <a href="https://www.posit.co">Posit</a>,
+                    where I worked on the infrastructure that powers Posit Connect, from application
+                    execution and security to observability.
+                </p>
+                <p>
+                    I created the Posit SDK so others could automate Connect using Python.
+                    By the time I left, the SDK had passed 317,000 downloads and teams at Netflix
+                    had adopted it. My work at Posit also took me into 18 other open-source projects,
+                    including the Posit CLI and Positron.
+                </p>
 
-    <ul>
-        <li>
-            <a href="https://posit.co/blog/ml-posit-connect-airflow/">Machine learning development with Posit Connect
-                and Airflow</a>
-        </li>
-        <li>
-            <a href="https://youtu.be/qO4WI-doAHY">Introduction to Apache Spark</a>
-        </li>
-        <li>
-            <a href="https://youtu.be/M_e2owqssfI">How to Create a Text Mining Algorithm with Python</a>
-        </li>
+                <h3>Agentic Engineering</h3>
+                <p>
+                    In early 2025, I started experimenting with AI. By October, agent harnesses were
+                    my daily driver. On the Connect team, that experiment grew to cover both sides
+                    of a pull request.
+                </p>
+                <p>
+                    Agents reviewed our code, and we reviewed theirs. I built the system that
+                    assigned issues from our backlog to agents, coordinated their work, and
+                    handed the changes back to us for review before merging.
+                </p>
+                <p>
+                    In 2026, nearly 350 of my pull requests made it into releases, almost triple
+                    the year before. The agents wrote another 265.
+                </p>
 
-    </ul>
+                <h3>There and Back Again</h3>
+                <p>
+                    Before building tools for data scientists, I was one. My last stop in health care
+                    was <a href="https://www.crunchbase.com/organization/projectronin">Rōnin</a>, where
+                    I helped build a data and machine learning platform for cancer care. Earlier, at
+                    <a href="https://www.crunchbase.com/organization/lifeomic">LifeOmic</a>, my work
+                    covered search, analytics, auditing, and archiving for clinical data.
+                </p>
+                <p>
+                    As a founding member of the data science team at
+                    <a href="https://www.premierinc.com">Premier</a>, I built predictive models for
+                    value-based care. Predicting a patient’s outcome was one problem. Figuring out
+                    how much the treatment itself changed that outcome was another.
+                </p>
+                <p>
+                    That second problem was at the heart of Service Line Analytics, a product I founded
+                    at Premier. My work there involved linking cost and quality records from different
+                    sources and building a causal inference system to estimate treatment effects.
+                </p>
+                <p>
+                    It all started with an internship at
+                    <a href="https://www.crunchbase.com/organization/rigor">Rigor</a>.
+                </p>
+            </div>
+        </section>
 
+        <section id="writing">
+            <h2>Writing</h2>
+            <ul>
+                <li>
+                    <a href="https://docs.posit.co/connect/2026.12.0/admin/security/hardening-checklist/">Posit Connect Security</a>
+                    <small>(<time datetime="2026">2026</time>)</small>
+                </li>
+                <li>
+                    <a href="https://docs.posit.co/connect/2026.12.0/user/publishing-cli/">Posit CLI</a>
+                    <small>(<time datetime="2026">2026</time>)</small>
+                </li>
+                <li>
+                    <a href="https://posit-dev.github.io/posit-sdk-py/">Posit SDK</a>
+                    <small>(<time datetime="2024">2024</time>–<time datetime="2026">2026</time> · <a href="https://web.archive.org/web/20261210215716/https://posit-dev.github.io/posit-sdk-py/">Archive</a>)</small>
+                </li>
+                <li>
+                    <a href="https://docs.posit.co/connect/2026.12.0/admin/opentelemetry/">Posit Connect OpenTelemetry</a>
+                    <small>(<time datetime="2026">2026</time>)</small>
+                </li>
+                <li>
+                    <a href="https://docs.posit.co/connect/2026.12.0/admin/nameservice/">Posit Connect Nameservice</a>
+                    <small>(<time datetime="2025">2025</time>)</small>
+                </li>
+                <li>
+                    <a href="https://docs.posit.co/connect/2026.12.0/cookbook/">Posit Connect Cookbook</a>
+                    <small>(<time datetime="2024">2024</time>)</small>
+                </li>
+                <li>
+                    <a href="https://posit.co/blog/ml-posit-connect-airflow/">Posit Connect and Airflow</a>
+                    <small>(<time datetime="2024-08-01">Aug&nbsp;1,&nbsp;2024</time> · <a href="https://web.archive.org/web/20260510211955/https://posit.co/blog/ml-posit-connect-airflow">Archive</a>)</small>
+                </li>
+                <li>
+                    <a href="https://devcenter.docs.lifeomic.com/development/fhir-service">LifeOmic FHIR Service</a>
+                    <small>(<time datetime="2018">2018</time>–<time datetime="2021">2021</time> ·
+                        <a href="https://web.archive.org/web/20260606172330/https://devcenter.docs.lifeomic.com/development/fhir-service">Archive</a>)</small>
+                </li>
+                <li>
+                    <a href="https://devcenter.docs.lifeomic.com/development/ontologies">LifeOmic Ontologies Service</a>
+                    <small>(<time datetime="2018">2018</time>–<time datetime="2021">2021</time> ·
+                        <a href="https://web.archive.org/web/20260508153902/https://devcenter.docs.lifeomic.com/development/ontologies">Archive</a>)</small>
+                </li>
+            </ul>
+        </section>
+
+        <section id="videos">
+            <h2>Videos</h2>
+            <ul>
+                <li>
+                    <a href="https://youtu.be/qO4WI-doAHY">Introduction to Apache Spark</a>
+                    <small>(<time datetime="2019-05-08">May&nbsp;8,&nbsp;2019</time>)</small>
+                </li>
+                <li>
+                    <a href="https://youtu.be/M_e2owqssfI">How to Create a Text Mining Algorithm with Python</a>
+                    <small>(<time datetime="2015-07-20">Jul&nbsp;20,&nbsp;2015</time>)</small>
+                </li>
+            </ul>
+        </section>
+    </main>
+
+    <footer>
+        Taylor Steinberg
+        <a href="#top">Back to top ↑</a>
+    </footer>
 </body>
 
 </html>
