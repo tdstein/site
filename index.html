@@ -667,289 +667,377 @@
     </footer>
 
     <script>
-        // SVG paint order controls depth. The step numbers follow the continuous loop.
-        const knot = document.querySelector(".knot svg");
-        const motion = matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)");
+        function createKnot(knot) {
+            // SVG paint order controls depth. The step numbers follow the continuous loop.
+            const motion = matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)");
 
-        // Each starting position sets the orbit's radius and axis of tilt.
-        const far = knot.querySelector("#far");
-        const near = knot.querySelector("#near");
-        const eyes = [...far.children].map(body => {
-            const position = body.transform.baseVal.getItem(0);
-            const {e: x, f: y} = position.matrix;
-            const tilt = Number(body.dataset.tilt) * Math.PI / 180;
-            return {
-                body, position, x, y,
-                speed: 2 * Math.PI / (1000 * Number(body.dataset.period)),
-                projection: Math.cos(tilt),
-                depth: Math.sin(tilt),
-                lid: body.querySelector('use[href="#eye"]'),
-                pupil: body.querySelector('use[href="#pupil"]'),
-                opening: body.querySelector("clipPath use"),
-                blinkAt: 0
-            };
-        });
-
-        const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-        let frame;
-        let start;
-
-        let pointer = null;
-        let pointerUntil = 0;
-        let pointerWeight = 0;
-        let lastLook = 0;
-
-        window.addEventListener("pointermove", event => {
-            if (event.pointerType === "touch" || reducedMotion.matches) return;
-            if (pointer?.x === event.clientX && pointer.y === event.clientY) return;
-            pointer = new DOMPoint(event.clientX, event.clientY);
-            pointerUntil = performance.now() + 500;
-        });
-
-        function pupilOffset(target, inverse) {
-            const {x, y} = target.matrixTransform(inverse);
-            const distance = Math.hypot(x / 14, y / 9, 2.5);
-            return {x: x / distance, y: y / distance};
-        }
-
-        function look(time) {
-            const elapsed = time - start;
-            const delta = Math.max(0, time - lastLook);
-            lastLook = time;
-            // Pick up pointer motion quickly, then ease back to the moving dog.
-            pointerWeight = time <= pointerUntil
-                ? Math.min(1, pointerWeight + delta / 90)
-                : Math.max(0, pointerWeight - Math.min(delta, time - pointerUntil) / 240);
-            const blend = pointerWeight ** 2 * (3 - 2 * pointerWeight);
-            const target = new DOMPoint().matrixTransform(dog.getScreenCTM());
-            for (const eye of eyes) {
-                const {pupil, lid, opening} = eye;
-                // Blend within each eye so even a distant pointer gives a smooth return.
-                const inverse = pupil.parentNode.getScreenCTM().inverse();
-                let {x, y} = pupilOffset(target, inverse);
-                if (blend > 0) {
-                    const aim = pupilOffset(pointer, inverse);
-                    x += (aim.x - x) * blend;
-                    y += (aim.y - y) * blend;
-                }
-                pupil.setAttribute("transform", `translate(${x} ${y})`);
-
-                // Move each lid and its clipping path together, leaving the pupil round.
-                const blink = elapsed - eye.blinkAt;
-                if (Math.abs(blink) < 110) {
-                    const scale = Math.max(0.03, Math.abs(blink) / 110);
-                    lid.setAttribute("transform", `scale(1 ${scale})`);
-                    opening.setAttribute("transform", `scale(1 ${scale})`);
-                } else if (blink >= 110 || elapsed === 0) {
-                    lid.removeAttribute("transform");
-                    opening.removeAttribute("transform");
-                    if (blink >= 110) eye.blinkAt = elapsed + 3200 + Math.random() * 3400;
-                }
+            // Project a vector onto the plane perpendicular to a unit axis and normalize it.
+            function perpendicular(v, axis) {
+                const along = v.x * axis.x + v.y * axis.y + v.z * axis.z;
+                const x = v.x - along * axis.x;
+                const y = v.y - along * axis.y;
+                const z = v.z - along * axis.z;
+                const length = Math.hypot(x, y, z);
+                return {x: x / length, y: y / length, z: z / length};
             }
-        }
 
-        // Project a vector onto the plane perpendicular to a unit axis and normalize it.
-        function perpendicular(v, axis) {
-            const along = v.x * axis.x + v.y * axis.y + v.z * axis.z;
-            const x = v.x - along * axis.x;
-            const y = v.y - along * axis.y;
-            const z = v.z - along * axis.z;
-            const length = Math.hypot(x, y, z);
-            return {x: x / length, y: y / length, z: z / length};
-        }
+            // The trefoil winds twice around the origin and passes front to back three times.
+            // Its derivative is the normal of each circular cross-section.
+            const depthRadius = 70;
+            const radius = 47;
+            function section(t) {
+                const angle = 41 * Math.PI / 180 + 2 * t;
+                const r = 128 + 56 * Math.sin(3 * t);
+                const dr = 3 * 56 * Math.cos(3 * t);
+                const x = r * Math.cos(angle);
+                const y = r * Math.sin(angle);
+                const z = -depthRadius * Math.cos(3 * t);
+                const dx = dr * Math.cos(angle) - 2 * y;
+                const dy = dr * Math.sin(angle) + 2 * x;
+                const dz = 3 * depthRadius * Math.sin(3 * t);
+                const length = Math.hypot(dx, dy, dz);
+                const tangent = {x: dx / length, y: dy / length, z: dz / length};
+                return {x, y, z, tangent, scale: 1 + 0.25 * z / depthRadius};
+            }
 
-        // The trefoil winds twice around the origin and passes front to back three times.
-        // Its derivative is the normal of each circular cross-section.
-        const depthRadius = 70;
-        const radius = 47;
-        function section(t) {
-            const angle = 41 * Math.PI / 180 + 2 * t;
-            const r = 128 + 56 * Math.sin(3 * t);
-            const dr = 3 * 56 * Math.cos(3 * t);
-            const x = r * Math.cos(angle);
-            const y = r * Math.sin(angle);
-            const z = -depthRadius * Math.cos(3 * t);
-            const dx = dr * Math.cos(angle) - 2 * y;
-            const dy = dr * Math.sin(angle) + 2 * x;
-            const dz = 3 * depthRadius * Math.sin(3 * t);
-            const length = Math.hypot(dx, dy, dz);
-            const tangent = {x: dx / length, y: dy / length, z: dz / length};
-            return {x, y, z, tangent, scale: 1 + 0.25 * z / depthRadius};
-        }
-
-        // Space the ribs by distance along the 3D curve, including the closing segment.
-        const samples = 360;
-        const stepAngle = 2 * Math.PI / samples;
-        const centers = Array.from({length: samples}, (_, i) => section(i * stepAngle));
-        const lengths = [0];
-        centers.forEach((a, i) => {
-            const b = centers[(i + 1) % samples];
-            lengths.push(lengths[i] + Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z));
-        });
-
-        const count = 144;
-        const ribs = Array.from({length: count}, (_, i) => {
-            const distance = lengths.at(-1) * i / count;
-            const j = lengths.findIndex(length => length > distance) - 1;
-            const fraction = (distance - lengths[j]) / (lengths[j + 1] - lengths[j]);
-            const center = section((j + fraction) * stepAngle);
-            const angle = Math.atan2(center.tangent.y, center.tangent.x) * 180 / Math.PI;
-            return {...center, angle, size: radius, target: radius, hold: 0};
-        });
-
-        // Project a thin, rounded disc. Its edge retains a little thickness
-        // when the normal lies in the screen plane at a crossing.
-        function discRadii({tangent, size, scale}) {
-            const halfThickness = 5.5;
-            const minor = Math.hypot(size * tangent.z, halfThickness * Math.hypot(tangent.x, tangent.y));
-            return {rx: scale * minor, ry: scale * size};
-        }
-
-        function resizeDisc(disc, rib) {
-            const {rx, ry} = discRadii(rib);
-            disc.setAttribute("rx", rx);
-            disc.setAttribute("ry", ry);
-        }
-
-        const lower = knot.querySelector("#lower");
-        const upper = knot.querySelector("#upper");
-        lower.replaceChildren();
-        const discs = ribs.map((rib, i) => {
-            const disc = document.createElementNS(knot.namespaceURI, "ellipse");
-            disc.dataset.step = i;
-            disc.setAttribute("transform", `translate(${rib.x} ${rib.y}) rotate(${rib.angle})`);
-            resizeDisc(disc, rib);
-            return disc;
-        });
-        ribs.map((rib, i) => ({disc: discs[i], depth: rib.z}))
-            .sort((a, b) => a.depth - b.depth)
-            .forEach(({disc, depth}) => {
-                const layer = depth > depthRadius / 2 ? upper : lower;
-                layer.append(disc);
+            // Space the ribs by distance along the 3D curve, including the closing segment.
+            const samples = 360;
+            const stepAngle = 2 * Math.PI / samples;
+            const centers = Array.from({length: samples}, (_, i) => section(i * stepAngle));
+            const lengths = [0];
+            centers.forEach((a, i) => {
+                const b = centers[(i + 1) % samples];
+                lengths.push(lengths[i] + Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z));
             });
 
-        // The dog runs against the numbering of the ribs.
-        const tube = [centers[0], ...centers.slice(1).reverse()];
-        const pawReach = 31;
-        const track = tube.map(center => {
-            const {tangent, scale} = center;
-            // Sweep farther around the wall on the wide, receding arcs.
-            const bank = 2 + 24 * Math.max(0, tangent.z) ** 2;
-            const down = perpendicular({...center, z: bank * center.z}, tangent);
-            const contact = {
-                x: center.x + radius * scale * down.x,
-                y: center.y + radius * scale * down.y,
-                z: center.z + radius * scale * down.z
-            };
-            const x = contact.x - down.x * pawReach * scale;
-            const y = contact.y - down.y * pawReach * scale;
-            const z = contact.z - down.z * pawReach * scale;
-            return {x, y, z, down, contact, scale, depth: center.z};
-        });
+            const count = 144;
+            const ribs = Array.from({length: count}, (_, i) => {
+                const distance = lengths.at(-1) * i / count;
+                const j = lengths.findIndex(length => length > distance) - 1;
+                const fraction = (distance - lengths[j]) / (lengths[j + 1] - lengths[j]);
+                const center = section((j + fraction) * stepAngle);
+                const angle = Math.atan2(center.tangent.y, center.tangent.x) * 180 / Math.PI;
+                return {...center, angle, size: radius, target: radius, hold: 0};
+            });
 
-        // Conserve energy along the constrained path. SVG y increases downhill.
-        const crest = Math.min(...track.map(p => p.y));
-        const gravity = 60;
-        const crestSpeed = 150;
-        const speed = p => Math.sqrt(crestSpeed ** 2 + 2 * gravity * (p.y - crest));
-        track.forEach((p, i) => {
-            const back = track[(i + track.length - 4) % track.length];
-            const ahead = track[(i + 4) % track.length];
-            // The spine follows the chord between hind and front paw contacts.
-            p.forward = perpendicular({
-                x: ahead.contact.x - back.contact.x,
-                y: ahead.contact.y - back.contact.y,
-                z: ahead.contact.z - back.contact.z
-            }, p.down);
-
-            // Project the curvature onto the inward wall normal to estimate paw load.
-            const length = Math.hypot(ahead.x - back.x, ahead.y - back.y, ahead.z - back.z);
-            const inward = (2 * p.x - ahead.x - back.x) * p.down.x
-                + (2 * p.y - ahead.y - back.y) * p.down.y
-                + (2 * p.z - ahead.z - back.z) * p.down.z;
-            p.turnLoad = speed(p) ** 2 * 4 * inward / (length ** 2 * gravity);
-        });
-
-        // Integrate travel time and stride in local units once, including the closing segment.
-        track[0].time = 0;
-        track[0].stride = 0;
-        track.push({...track[0]});
-        for (let i = 1; i < track.length; i++) {
-            const a = track[i - 1];
-            const b = track[i];
-            const distance = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
-            b.time = a.time + 2 * distance / (speed(a) + speed(b));
-            b.stride = a.stride + 2 * distance / (a.scale + b.scale);
-        }
-        const lap = track.at(-1);
-        const bottom = track.reduce((a, b) => a.y > b.y ? a : b);
-        const dog = knot.querySelector("#corgi");
-        const drawDog = createRunner(dog);
-        let turnAngle = 0;
-        let bankAngle = 0;
-        const bridge = knot.querySelector("#bridge");
-        let behind = false;
-        let strideDistance = 0;
-        let legBend = 0;
-        let escapeStart = null;
-        let removed = 0;
-        let firstDisc = 0;
-
-        const escapeButton = knot.closest("button");
-        escapeButton.addEventListener("click", startEscape);
-        window.addEventListener("keydown", event => {
-            if (event.key === "Escape") startEscape();
-        });
-
-        function startEscape() {
-            if (escapeStart !== null) return;
-            escapeStart = performance.now();
-            swell(null);
-
-            // Start unravelling at the visible rib over the frozen corgi.
-            const {e, f} = dog.getScreenCTM();
-            const rib = document.elementFromPoint(e, f);
-            firstDisc = Number(rib?.dataset.step ?? 0);
-            if (reducedMotion.matches) finishEscape();
-        }
-
-        function run(elapsed) {
-            // Ease into the loop from rest, then let gravity set the pace.
-            const seconds = Math.max(0, elapsed) / 1000;
-            const pace = 1 - Math.exp(-seconds / 2);
-            const clock = bottom.time + seconds - 2 * pace;
-            const time = clock % lap.time;
-            const i = track.findIndex(p => p.time > time);
-            const a = track[i - 1];
-            const b = track[i];
-            const t = (time - a.time) / (b.time - a.time);
-            const mix = (from, to) => from + (to - from) * t;
-            const x = mix(a.x, b.x);
-            const y = mix(a.y, b.y);
-            const tx = mix(a.forward.x, b.forward.x);
-            const ty = mix(a.forward.y, b.forward.y);
-            const tz = mix(a.forward.z, b.forward.z);
-            const nx = mix(a.down.x, b.down.x);
-            const ny = mix(a.down.y, b.down.y);
-            const nz = mix(a.down.z, b.down.z);
-            const angle = Math.atan2(ty, tx);
-            turnAngle = Math.atan2(tz, Math.hypot(tx, ty));
-            bankAngle = Math.atan2(nz, tx * ny - ty * nx);
-            const scale = mix(a.scale, b.scale);
-            dog.setAttribute("transform", `translate(${x} ${y}) rotate(${angle * 180 / Math.PI}) scale(${scale})`);
-
-            const crossing = mix(a.depth, b.depth) < -depthRadius / 2;
-            if (behind !== crossing) {
-                bridge.setAttribute("fill", crossing ? "black" : "white");
-                behind = crossing;
+            // Project a thin, rounded disc. Its edge retains a little thickness
+            // when the normal lies in the screen plane at a crossing.
+            function discRadii({tangent, size, scale}) {
+                const halfThickness = 5.5;
+                const minor = Math.hypot(size * tangent.z, halfThickness * Math.hypot(tangent.x, tangent.y));
+                return {rx: scale * minor, ry: scale * size};
             }
 
-            const completed = Math.floor(clock / lap.time);
-            strideDistance = (completed * lap.stride + mix(a.stride, b.stride) - bottom.stride) % 50;
-            // Gravity adds to the load at the bottom and helps carry the dog over the top.
-            const load = mix(a.turnLoad, b.turnLoad) * pace ** 2 + ny;
-            legBend = Math.max(0, Math.min(3, 0.35 * load));
-            drawDog(strideDistance, legBend, turnAngle, bankAngle);
+            function resizeDisc(disc, rib) {
+                const {rx, ry} = discRadii(rib);
+                disc.setAttribute("rx", rx);
+                disc.setAttribute("ry", ry);
+            }
+
+            const lower = knot.querySelector("#lower");
+            const upper = knot.querySelector("#upper");
+            lower.replaceChildren();
+            const discs = ribs.map((rib, i) => {
+                const disc = document.createElementNS(knot.namespaceURI, "ellipse");
+                disc.dataset.step = i;
+                disc.setAttribute("transform", `translate(${rib.x} ${rib.y}) rotate(${rib.angle})`);
+                resizeDisc(disc, rib);
+                return disc;
+            });
+            ribs.map((rib, i) => ({disc: discs[i], depth: rib.z}))
+                .sort((a, b) => a.depth - b.depth)
+                .forEach(({disc, depth}) => {
+                    const layer = depth > depthRadius / 2 ? upper : lower;
+                    layer.append(disc);
+                });
+
+            // The dog runs against the numbering of the ribs.
+            const tube = [centers[0], ...centers.slice(1).reverse()];
+            const pawReach = 31;
+            const track = tube.map(center => {
+                const {tangent, scale} = center;
+                // Sweep farther around the wall on the wide, receding arcs.
+                const bank = 2 + 24 * Math.max(0, tangent.z) ** 2;
+                const down = perpendicular({...center, z: bank * center.z}, tangent);
+                const contact = {
+                    x: center.x + radius * scale * down.x,
+                    y: center.y + radius * scale * down.y,
+                    z: center.z + radius * scale * down.z
+                };
+                const x = contact.x - down.x * pawReach * scale;
+                const y = contact.y - down.y * pawReach * scale;
+                const z = contact.z - down.z * pawReach * scale;
+                return {x, y, z, down, contact, scale, depth: center.z};
+            });
+
+            // Conserve energy along the constrained path. SVG y increases downhill.
+            const crest = Math.min(...track.map(p => p.y));
+            const gravity = 60;
+            const crestSpeed = 150;
+            const speed = p => Math.sqrt(crestSpeed ** 2 + 2 * gravity * (p.y - crest));
+            track.forEach((p, i) => {
+                const back = track[(i + track.length - 4) % track.length];
+                const ahead = track[(i + 4) % track.length];
+                // The spine follows the chord between hind and front paw contacts.
+                p.forward = perpendicular({
+                    x: ahead.contact.x - back.contact.x,
+                    y: ahead.contact.y - back.contact.y,
+                    z: ahead.contact.z - back.contact.z
+                }, p.down);
+
+                // Project the curvature onto the inward wall normal to estimate paw load.
+                const length = Math.hypot(ahead.x - back.x, ahead.y - back.y, ahead.z - back.z);
+                const inward = (2 * p.x - ahead.x - back.x) * p.down.x
+                    + (2 * p.y - ahead.y - back.y) * p.down.y
+                    + (2 * p.z - ahead.z - back.z) * p.down.z;
+                p.turnLoad = speed(p) ** 2 * 4 * inward / (length ** 2 * gravity);
+            });
+
+            // Integrate travel time and stride in local units once, including the closing segment.
+            track[0].time = 0;
+            track[0].stride = 0;
+            track.push({...track[0]});
+            for (let i = 1; i < track.length; i++) {
+                const a = track[i - 1];
+                const b = track[i];
+                const distance = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+                b.time = a.time + 2 * distance / (speed(a) + speed(b));
+                b.stride = a.stride + 2 * distance / (a.scale + b.scale);
+            }
+            const lap = track.at(-1);
+            const bottom = track.reduce((a, b) => a.y > b.y ? a : b);
+
+            function sample(elapsed) {
+                // Ease into the loop from rest, then let gravity set the pace.
+                const seconds = Math.max(0, elapsed) / 1000;
+                const pace = 1 - Math.exp(-seconds / 2);
+                const clock = bottom.time + seconds - 2 * pace;
+                const time = clock % lap.time;
+                const i = track.findIndex(p => p.time > time);
+                const a = track[i - 1];
+                const b = track[i];
+                const t = (time - a.time) / (b.time - a.time);
+                const mix = (from, to) => from + (to - from) * t;
+                const x = mix(a.x, b.x);
+                const y = mix(a.y, b.y);
+                const tx = mix(a.forward.x, b.forward.x);
+                const ty = mix(a.forward.y, b.forward.y);
+                const tz = mix(a.forward.z, b.forward.z);
+                const nx = mix(a.down.x, b.down.x);
+                const ny = mix(a.down.y, b.down.y);
+                const nz = mix(a.down.z, b.down.z);
+                const angle = Math.atan2(ty, tx);
+                const turnAngle = Math.atan2(tz, Math.hypot(tx, ty));
+                const bankAngle = Math.atan2(nz, tx * ny - ty * nx);
+                const scale = mix(a.scale, b.scale);
+                const crossing = mix(a.depth, b.depth) < -depthRadius / 2;
+                const completed = Math.floor(clock / lap.time);
+                const strideDistance = (completed * lap.stride + mix(a.stride, b.stride) - bottom.stride) % 50;
+                // Gravity adds to the load at the bottom and helps carry the dog over the top.
+                const load = mix(a.turnLoad, b.turnLoad) * pace ** 2 + ny;
+                const legBend = Math.max(0, Math.min(3, 0.35 * load));
+                return {x, y, angle, scale, crossing, strideDistance, legBend, turnAngle, bankAngle};
+            }
+
+            let firstDisc = null;
+            let removed = 0;
+
+            function startUnravelling(dog) {
+                swell(null);
+                // Start unravelling at the visible rib over the frozen corgi.
+                const {e, f} = dog.getScreenCTM();
+                const rib = document.elementFromPoint(e, f);
+                firstDisc = Number(rib?.dataset.step ?? 0);
+            }
+
+            // Return milliseconds until the final rib disappears.
+            function unravel(elapsed) {
+                const unwind = elapsed - 350;
+                const interval = 30;
+                while (removed < discs.length && unwind >= removed * interval) {
+                    discs[(firstDisc + removed) % discs.length].style.display = "none";
+                    removed++;
+                }
+                return discs.length * interval - unwind;
+            }
+
+            // A passing wave expands each disc, then contracts it slightly.
+            const profile = [12, 11, 8, 4, 0, -3, -4, -2];
+            let active = null;
+            let lastWave = 0;
+            let waving = false;
+
+            function swell(step) {
+                if (step === active) return;
+                const previous = active;
+                active = step;
+                waving = true;
+                for (const rib of ribs) rib.target = radius;
+                if (step === null) return;
+
+                for (let offset = 1 - profile.length; offset < profile.length; offset++) {
+                    ribs[(step + offset + count) % count].target += profile[Math.abs(offset)];
+                }
+
+                // Hold the crest across short pointer jumps, including the loop seam.
+                let gap = previous === null ? 0 : previous - step;
+                if (Math.abs(gap) > count / 2) gap -= Math.sign(gap) * count;
+                if (Math.abs(gap) >= profile.length) gap = 0;
+                const until = performance.now() + 125;
+                for (let i = 0; i <= Math.abs(gap); i++) {
+                    ribs[(step + i * Math.sign(gap) + count) % count].hold = until;
+                }
+            }
+
+            function update(time) {
+                if (!waving) return;
+                const elapsed = Math.max(0, Math.min(50, time - lastWave));
+                lastWave = time;
+                waving = false;
+                ribs.forEach((rib, i) => {
+                    const target = time < rib.hold ? radius + profile[0] : rib.target;
+                    if (rib.size === target) return;
+                    const ease = Math.exp(-elapsed / (target > rib.size ? 30 : 90));
+                    rib.size = target + (rib.size - target) * ease;
+                    if (Math.abs(rib.size - target) < 0.02) rib.size = target;
+                    resizeDisc(discs[i], rib);
+                    waving = true;
+                });
+            }
+
+            knot.addEventListener("pointermove", event => {
+                if (firstDisc === null && motion.matches && event.pointerType !== "touch") {
+                    const step = event.target.dataset.step;
+                    swell(step === undefined ? null : Number(step));
+                }
+            });
+            knot.addEventListener("pointerleave", () => swell(null));
+            motion.addEventListener("change", () => {
+                swell(null);
+                waving = false;
+                ribs.forEach((rib, i) => {
+                    rib.hold = 0;
+                    rib.size = radius;
+                    resizeDisc(discs[i], rib);
+                });
+            });
+
+            return {sample, update, startUnravelling, unravel};
+        }
+
+        function createEyes(knot, dog, reducedMotion) {
+            let start;
+            // Each starting position sets the orbit's radius and axis of tilt.
+            const far = knot.querySelector("#far");
+            const near = knot.querySelector("#near");
+            const eyes = [...far.children].map(body => {
+                const position = body.transform.baseVal.getItem(0);
+                const {e: x, f: y} = position.matrix;
+                const tilt = Number(body.dataset.tilt) * Math.PI / 180;
+                return {
+                    body, position, x, y,
+                    speed: 2 * Math.PI / (1000 * Number(body.dataset.period)),
+                    projection: Math.cos(tilt),
+                    depth: Math.sin(tilt),
+                    lid: body.querySelector('use[href="#eye"]'),
+                    pupil: body.querySelector('use[href="#pupil"]'),
+                    opening: body.querySelector("clipPath use"),
+                    blinkAt: 0
+                };
+            });
+
+            let pointer = null;
+            let pointerUntil = 0;
+            let pointerWeight = 0;
+            let lastLook = 0;
+
+            window.addEventListener("pointermove", event => {
+                if (event.pointerType === "touch" || reducedMotion.matches) return;
+                if (pointer?.x === event.clientX && pointer.y === event.clientY) return;
+                pointer = new DOMPoint(event.clientX, event.clientY);
+                pointerUntil = performance.now() + 500;
+            });
+
+            function pupilOffset(target, inverse) {
+                const {x, y} = target.matrixTransform(inverse);
+                const distance = Math.hypot(x / 14, y / 9, 2.5);
+                return {x: x / distance, y: y / distance};
+            }
+
+            function look(time) {
+                const elapsed = time - start;
+                const delta = Math.max(0, time - lastLook);
+                lastLook = time;
+                // Pick up pointer motion quickly, then ease back to the moving dog.
+                pointerWeight = time <= pointerUntil
+                    ? Math.min(1, pointerWeight + delta / 90)
+                    : Math.max(0, pointerWeight - Math.min(delta, time - pointerUntil) / 240);
+                const blend = pointerWeight ** 2 * (3 - 2 * pointerWeight);
+                const target = new DOMPoint().matrixTransform(dog.getScreenCTM());
+                for (const eye of eyes) {
+                    const {pupil, lid, opening} = eye;
+                    // Blend within each eye so even a distant pointer gives a smooth return.
+                    const inverse = pupil.parentNode.getScreenCTM().inverse();
+                    let {x, y} = pupilOffset(target, inverse);
+                    if (blend > 0) {
+                        const aim = pupilOffset(pointer, inverse);
+                        x += (aim.x - x) * blend;
+                        y += (aim.y - y) * blend;
+                    }
+                    pupil.setAttribute("transform", `translate(${x} ${y})`);
+
+                    // Move each lid and its clipping path together, leaving the pupil round.
+                    const blink = elapsed - eye.blinkAt;
+                    if (Math.abs(blink) < 110) {
+                        const scale = Math.max(0.03, Math.abs(blink) / 110);
+                        lid.setAttribute("transform", `scale(1 ${scale})`);
+                        opening.setAttribute("transform", `scale(1 ${scale})`);
+                    } else if (blink >= 110 || elapsed === 0) {
+                        lid.removeAttribute("transform");
+                        opening.removeAttribute("transform");
+                        if (blink >= 110) eye.blinkAt = elapsed + 3200 + Math.random() * 3400;
+                    }
+                }
+            }
+
+            function update(time) {
+                for (const eye of eyes) {
+                    const {body, position, x, y, speed, projection, depth} = eye;
+                    const angle = (time - start) * speed;
+                    const cos = Math.cos(angle);
+                    const sin = Math.sin(angle);
+                    eye.z = sin * depth;
+                    position.setTranslate(x * cos - y * sin * projection, y * cos + x * sin * projection);
+                    body.firstElementChild.setAttribute("transform", `scale(${1 + 0.25 * eye.z})`);
+                }
+
+                // Eyes can also pass each other on the same side of the knot.
+                let previous = null;
+                for (const {body, z} of [...eyes].sort((a, b) => a.z - b.z)) {
+                    const layer = z > 0 ? near : far;
+                    const next = previous?.parentNode === layer ? previous.nextElementSibling : layer.firstElementChild;
+                    if (body !== next) layer.insertBefore(body, next);
+                    previous = body;
+                }
+                look(time);
+            }
+
+            function reset(time) {
+                start = time;
+                eyes.forEach((eye, i) => {
+                    eye.blinkAt = 2000 + 1500 * i + Math.random() * 900;
+                });
+                lastLook = start;
+                pointer = null;
+                pointerUntil = 0;
+                pointerWeight = 0;
+            }
+
+            function fade(opacity) {
+                near.style.opacity = far.style.opacity = opacity;
+            }
+
+            return {reset, update, fade};
         }
 
         // A small depth buffer lets the muzzle, ears and legs hide each other as
@@ -1079,189 +1167,165 @@
             };
         }
 
-        let stage;
-        let launch;
-        let launchTime;
-        let returnTime;
-        const bed = document.querySelector(".bed");
-        const sleeper = bed.querySelector("svg");
+        function createCorgi(dog, path, eyes, escapeButton, reducedMotion) {
+            const bridge = dog.ownerSVGElement.querySelector("#bridge");
+            const drawDog = createRunner(dog);
+            let behind = false;
+            let runningPose;
+            let phase = "running";
+            let phaseStart;
+            let stage;
+            let launch;
+            const bed = document.querySelector(".bed");
+            const sleeper = bed.querySelector("svg");
 
-        function finishEscape() {
-            escapeButton.style.visibility = "hidden";
-            bed.classList.add("ready", "asleep");
-            sleeper.style.removeProperty("opacity");
-            stage?.remove();
-            cancelAnimationFrame(frame);
-        }
-
-        function runHome(elapsed) {
-            if (elapsed < returnTime) return;
-            const target = bed.getBoundingClientRect();
-            const scale = target.width / sleeper.viewBox.baseVal.width;
-            const from = innerWidth + 45 * scale;
-            const to = target.left + target.width / 2;
-            const duration = Math.max(1400, (from - to) * 2.5);
-            const progress = Math.min(1, (elapsed - returnTime) / duration);
-            const x = from + (to - from) * progress;
-
-            // Keep the paws on the underscore's baseline for the entire run.
-            const y = target.top - 27 * scale;
-            dog.setAttribute("transform", `translate(${x} ${y}) scale(${-scale} ${scale})`);
-            drawDog((progress - 1) * duration * 0.21 - 12.5);
-
-            // Settle into the sleeping pose without moving or resizing the runner.
-            if (progress === 1) {
-                const settle = Math.min(1, (elapsed - returnTime - duration) / 220);
-                bed.classList.add("asleep");
-                sleeper.style.opacity = settle;
-                dog.style.opacity = 1 - settle;
-                if (settle === 1) finishEscape();
+            function escape() {
+                if (phase !== "running") return;
+                if (reducedMotion.matches) return finish();
+                phase = "unravelling";
+                phaseStart = performance.now();
+                path.startUnravelling(dog);
             }
-        }
 
-        function escapeKnot(elapsed) {
-            if (returnTime !== undefined) return runHome(elapsed);
-            const unwind = elapsed - 350;
-            const interval = 30;
-            while (removed < discs.length && unwind >= removed * interval) {
-                discs[(firstDisc + removed) % discs.length].style.display = "none";
-                removed++;
+            function run(elapsed) {
+                runningPose = path.sample(elapsed);
+                const {x, y, angle, scale, crossing, strideDistance, legBend, turnAngle, bankAngle} = runningPose;
+                dog.setAttribute("transform", `translate(${x} ${y}) rotate(${angle * 180 / Math.PI}) scale(${scale})`);
+
+                if (behind !== crossing) {
+                    bridge.setAttribute("fill", crossing ? "black" : "white");
+                    behind = crossing;
+                }
+                drawDog(strideDistance, legBend, turnAngle, bankAngle);
             }
-            const remaining = discs.length * interval - unwind;
-            near.style.opacity = far.style.opacity = Math.max(0, Math.min(1, remaining / 650));
-            if (remaining > -300) return;
 
-            if (!stage) {
+            function unravel(time) {
+                const remaining = path.unravel(time - phaseStart);
+                eyes.fade(Math.max(0, Math.min(1, remaining / 650)));
+                if (remaining > -300) return;
+
+                phase = "launching";
+                phaseStart = time;
                 // Preserve the exact screen pose while moving out of the masked tube.
                 launch = DOMMatrix.fromMatrix(dog.getScreenCTM());
-                stage = document.createElementNS(knot.namespaceURI, "svg");
+                stage = document.createElementNS(dog.namespaceURI, "svg");
                 stage.setAttribute("aria-hidden", "true");
                 stage.classList.add("runway");
                 document.body.append(stage);
                 stage.append(dog);
                 escapeButton.style.visibility = "hidden";
-                launchTime = elapsed;
+                launchDog(time);
             }
 
-            // Accelerate along the dog's local X axis, even when upside down.
-            const seconds = (elapsed - launchTime) / 1000;
-            const distance = 120 * seconds + 130 * seconds * seconds;
-            // Straighten out of the turn without snapping to a full side view.
-            const turn = Math.exp(-6 * seconds);
-            const pose = launch.translate(distance, 0);
-            dog.setAttribute("transform", pose.toString());
-            drawDog(strideDistance + 190 * seconds, legBend * turn, turnAngle * turn, bankAngle * turn);
-            const margin = 60 * Math.hypot(pose.c, pose.d);
-            if (pose.e < -margin || pose.e > innerWidth + margin ||
-                pose.f < -margin || pose.f > innerHeight + margin) {
-                returnTime = elapsed + 1000;
-                bed.classList.add("ready");
+            function launchDog(time) {
+                const {strideDistance, legBend, turnAngle, bankAngle} = runningPose;
+                // Accelerate along the dog's local X axis, even when upside down.
+                const seconds = (time - phaseStart) / 1000;
+                const distance = 120 * seconds + 130 * seconds * seconds;
+                // Straighten out of the turn without snapping to a full side view.
+                const turn = Math.exp(-6 * seconds);
+                const pose = launch.translate(distance, 0);
+                dog.setAttribute("transform", pose.toString());
+                drawDog(strideDistance + 190 * seconds, legBend * turn, turnAngle * turn, bankAngle * turn);
+                const margin = 60 * Math.hypot(pose.c, pose.d);
+                if (pose.e < -margin || pose.e > innerWidth + margin ||
+                    pose.f < -margin || pose.f > innerHeight + margin) {
+                    phase = "returning";
+                    phaseStart = time + 1000;
+                    bed.classList.add("ready");
+                }
             }
+
+            function runHome(elapsed) {
+                if (elapsed < 0) return;
+                const target = bed.getBoundingClientRect();
+                const scale = target.width / sleeper.viewBox.baseVal.width;
+                const from = innerWidth + 45 * scale;
+                const to = target.left + target.width / 2;
+                const duration = Math.max(1400, (from - to) * 2.5);
+                const progress = Math.min(1, elapsed / duration);
+                const x = from + (to - from) * progress;
+
+                // Keep the paws on the underscore's baseline for the entire run.
+                const y = target.top - 27 * scale;
+                dog.setAttribute("transform", `translate(${x} ${y}) scale(${-scale} ${scale})`);
+                drawDog((progress - 1) * duration * 0.21 - 12.5);
+
+                // Settle into the sleeping pose without moving or resizing the runner.
+                if (progress === 1) {
+                    const settle = Math.min(1, (elapsed - duration) / 220);
+                    bed.classList.add("asleep");
+                    sleeper.style.opacity = settle;
+                    dog.style.opacity = 1 - settle;
+                    if (settle === 1) finish();
+                }
+            }
+
+            function finish() {
+                phase = "sleeping";
+                escapeButton.style.visibility = "hidden";
+                bed.classList.add("ready", "asleep");
+                sleeper.style.removeProperty("opacity");
+                stage?.remove();
+            }
+
+            function reset(time) {
+                if (phase !== "running") return finish();
+                phaseStart = time;
+                eyes.reset(time);
+            }
+
+            function update(time) {
+                switch (phase) {
+                    case "running": run(time - phaseStart); break;
+                    case "unravelling": unravel(time); break;
+                    case "launching": launchDog(time); break;
+                    case "returning": runHome(time - phaseStart); break;
+                }
+                if (phase === "running" || phase === "unravelling") eyes.update(time);
+                return phase !== "sleeping";
+            }
+
+            return {update, escape, reset};
         }
 
-        function orbit(time) {
-            for (const eye of eyes) {
-                const {body, position, x, y, speed, projection, depth} = eye;
-                const angle = (time - start) * speed;
-                const cos = Math.cos(angle);
-                const sin = Math.sin(angle);
-                eye.z = sin * depth;
-                position.setTranslate(x * cos - y * sin * projection, y * cos + x * sin * projection);
-                body.firstElementChild.setAttribute("transform", `scale(${1 + 0.25 * eye.z})`);
+        function createAnimation(knot) {
+            const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+            const escapeButton = knot.closest("button");
+            const dog = knot.querySelector("#corgi");
+            const path = createKnot(knot);
+            const eyes = createEyes(knot, dog, reducedMotion);
+            const corgi = createCorgi(dog, path, eyes, escapeButton, reducedMotion);
+            let frame;
+
+            function tick(time) {
+                path.update(time);
+                const active = corgi.update(time);
+                if (active && !reducedMotion.matches) {
+                    frame = requestAnimationFrame(tick);
+                }
             }
 
-            // Eyes can also pass each other on the same side of the knot.
-            let previous = null;
-            for (const {body, z} of [...eyes].sort((a, b) => a.z - b.z)) {
-                const layer = z > 0 ? near : far;
-                const next = previous?.parentNode === layer ? previous.nextElementSibling : layer.firstElementChild;
-                if (body !== next) layer.insertBefore(body, next);
-                previous = body;
+            function stop() {
+                cancelAnimationFrame(frame);
             }
-            updateWave(time);
-            if (escapeStart === null) run(time - start);
-            else escapeKnot(time - escapeStart);
-            if (!stage) look(time);
-            if (stage && !stage.isConnected) return;
-            if (!reducedMotion.matches) frame = requestAnimationFrame(orbit);
-        }
 
-        function updateOrbit() {
-            cancelAnimationFrame(frame);
-            if (escapeStart !== null) return finishEscape();
-            eyes.forEach((eye, i) => {
-                eye.blinkAt = 2000 + 1500 * i + Math.random() * 900;
+            function start() {
+                stop();
+                const time = performance.now();
+                corgi.reset(time);
+                tick(time);
+            }
+
+            escapeButton.addEventListener("click", corgi.escape);
+            window.addEventListener("keydown", event => {
+                if (event.key === "Escape") corgi.escape();
             });
-            start = performance.now();
-            lastLook = start;
-            pointer = null;
-            pointerUntil = 0;
-            pointerWeight = 0;
-            orbit(start);
-        }
-        reducedMotion.addEventListener("change", updateOrbit);
-
-        // A passing wave expands each disc, then contracts it slightly.
-        const profile = [12, 11, 8, 4, 0, -3, -4, -2];
-        let active = null;
-        let lastWave = 0;
-        let waving = false;
-
-        function swell(step) {
-            if (step === active) return;
-            const previous = active;
-            active = step;
-            waving = true;
-            for (const rib of ribs) rib.target = radius;
-            if (step === null) return;
-
-            for (let offset = 1 - profile.length; offset < profile.length; offset++) {
-                ribs[(step + offset + count) % count].target += profile[Math.abs(offset)];
-            }
-
-            // Hold the crest across short pointer jumps, including the loop seam.
-            let gap = previous === null ? 0 : previous - step;
-            if (Math.abs(gap) > count / 2) gap -= Math.sign(gap) * count;
-            if (Math.abs(gap) >= profile.length) gap = 0;
-            const until = performance.now() + 125;
-            for (let i = 0; i <= Math.abs(gap); i++) {
-                ribs[(step + i * Math.sign(gap) + count) % count].hold = until;
-            }
+            reducedMotion.addEventListener("change", start);
+            return {start, stop};
         }
 
-        function updateWave(time) {
-            if (!waving) return;
-            const elapsed = Math.max(0, Math.min(50, time - lastWave));
-            lastWave = time;
-            waving = false;
-            ribs.forEach((rib, i) => {
-                const target = time < rib.hold ? radius + profile[0] : rib.target;
-                if (rib.size === target) return;
-                const ease = Math.exp(-elapsed / (target > rib.size ? 30 : 90));
-                rib.size = target + (rib.size - target) * ease;
-                if (Math.abs(rib.size - target) < 0.02) rib.size = target;
-                resizeDisc(discs[i], rib);
-                waving = true;
-            });
-        }
-
-        knot.addEventListener("pointermove", event => {
-            if (escapeStart === null && motion.matches && event.pointerType !== "touch") {
-                const step = event.target.dataset.step;
-                swell(step === undefined ? null : Number(step));
-            }
-        });
-        knot.addEventListener("pointerleave", () => swell(null));
-        motion.addEventListener("change", () => {
-            swell(null);
-            waving = false;
-            ribs.forEach((rib, i) => {
-                rib.hold = 0;
-                rib.size = radius;
-                resizeDisc(discs[i], rib);
-            });
-        });
-        updateOrbit();
+        createAnimation(document.querySelector(".knot svg")).start();
     </script>
 </body>
 
