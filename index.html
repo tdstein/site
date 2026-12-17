@@ -190,12 +190,7 @@
 
         @media (hover: hover) and (prefers-reduced-motion: no-preference) {
             .knot [data-step] {
-                transition: ry 320ms ease-out, stroke-width 180ms;
-            }
-
-            .knot .crest {
-                ry: 68px;
-                transition: ry 90ms ease-out, stroke-width 90ms;
+                transition: stroke-width 180ms;
             }
         }
 
@@ -407,12 +402,6 @@
                 <svg viewBox="-265 -250 530 500" aria-hidden="true" fill="currentColor">
                     <defs>
                         <path id="lid" d="M-32 0Q0 -39 32 0Q0 39 -32 0Z"/>
-                        <clipPath id="left-opening">
-                            <use href="#lid"/>
-                        </clipPath>
-                        <clipPath id="right-opening">
-                            <use href="#lid"/>
-                        </clipPath>
                         <g id="eye" stroke="none">
                             <use href="#lid" stroke="var(--blue)" stroke-width="5"/>
                             <g id="lashes" fill="none" stroke="currentColor" stroke-linecap="round">
@@ -442,18 +431,35 @@
                         </g>
                     </defs>
                     <g id="far" pointer-events="none">
-                        <g transform="translate(-192 -179)">
+                        <g transform="translate(-202 -178)" data-period="32" data-tilt="70">
                             <g>
+                                <clipPath id="left-opening">
+                                    <use href="#lid"/>
+                                </clipPath>
                                 <use href="#eye"/>
                                 <g clip-path="url(#left-opening)">
                                     <use href="#pupil"/>
                                 </g>
                             </g>
                         </g>
-                        <g transform="translate(203 166) scale(-.65 .65)">
+                        <g transform="translate(110 216) scale(-.65 .65)" data-period="37" data-tilt="-54">
                             <g>
+                                <clipPath id="right-opening">
+                                    <use href="#lid"/>
+                                </clipPath>
                                 <use href="#eye"/>
                                 <g clip-path="url(#right-opening)">
+                                    <use href="#pupil"/>
+                                </g>
+                            </g>
+                        </g>
+                        <g transform="translate(183 -181) scale(.82)" data-period="43" data-tilt="60">
+                            <g>
+                                <clipPath id="top-opening">
+                                    <use href="#lid"/>
+                                </clipPath>
+                                <use href="#eye"/>
+                                <g clip-path="url(#top-opening)">
                                     <use href="#pupil"/>
                                 </g>
                             </g>
@@ -461,189 +467,65 @@
                     </g>
                     <g fill="var(--blue)" stroke="currentColor" stroke-width="2">
                         <g id="lower">
-                            <ellipse data-step="120" rx="1" ry="54" transform="translate(-121.1 41.5) rotate(-140.8)"/>
-                            <ellipse data-step="60" rx="1" ry="54" transform="translate(24.6 -125.6) rotate(-20.8)"/>
-                            <ellipse data-step="0" rx="1" ry="54" transform="translate(96.5 84.1) rotate(99.2)"/>
-                            <ellipse data-step="121" rx="3.8" ry="54" transform="translate(-129.0 34.4) rotate(-135.5)"/>
-                            <ellipse data-step="61" rx="3.8" ry="54" transform="translate(34.8 -128.9) rotate(-15.5)"/>
-                            <ellipse data-step="1" rx="3.8" ry="54" transform="translate(94.3 94.6) rotate(104.5)"/>
-                            <ellipse data-step="179" rx="4.1" ry="54" transform="translate(97.7 73.9) rotate(94.2)"/>
-                            <ellipse data-step="119" rx="4.1" ry="54" transform="translate(-112.8 47.7) rotate(-145.8)"/>
-                            <ellipse data-step="59" rx="4.1" ry="54" transform="translate(15.1 -121.5) rotate(-25.8)"/>
-                            <ellipse data-step="2" rx="7.3" ry="54" transform="translate(91.0 105.1) rotate(109.9)"/>
-                            <ellipse data-step="122" rx="7.3" ry="54" transform="translate(-136.5 26.3) rotate(-130.1)"/>
-                            <ellipse data-step="118" rx="8.3" ry="54" transform="translate(-104.3 52.9) rotate(-150.5)"/>
-                            <ellipse data-step="178" rx="8.3" ry="54" transform="translate(98.0 63.9) rotate(89.5)"/>
-                            <ellipse data-step="62" rx="7.3" ry="54" transform="translate(45.5 -131.4) rotate(-10.1)"/>
-                            <ellipse data-step="58" rx="8.3" ry="54" transform="translate(6.3 -116.8) rotate(-30.5)"/>
-                            <ellipse data-step="63" rx="10.5" ry="54" transform="translate(56.6 -132.8) rotate(-4.5)"/>
-                            <ellipse data-step="3" rx="10.5" ry="54" transform="translate(86.7 115.4) rotate(115.5)"/>
-                            <ellipse data-step="123" rx="10.5" ry="54" transform="translate(-143.3 17.4) rotate(-124.5)"/>
-                            <ellipse data-step="57" rx="12.6" ry="54" transform="translate(-1.8 -111.6) rotate(-35.0)"/>
-                            <ellipse data-step="117" rx="12.6" ry="54" transform="translate(-95.8 57.3) rotate(-155.0)"/>
-                            <ellipse data-step="177" rx="12.6" ry="54" transform="translate(97.5 54.3) rotate(85.0)"/>
-                            <ellipse data-step="4" rx="13.4" ry="54" transform="translate(81.3 125.6) rotate(121.2)"/>
-                            <ellipse data-step="124" rx="13.4" ry="54" transform="translate(-149.4 7.6) rotate(-118.8)"/>
-                            <ellipse data-step="64" rx="13.4" ry="54" transform="translate(68.1 -133.1) rotate(1.2)"/>
-                            <ellipse data-step="116" rx="17.0" ry="54" transform="translate(-87.3 60.9) rotate(-159.2)"/>
-                            <ellipse data-step="176" rx="17.0" ry="54" transform="translate(96.4 45.1) rotate(80.8)"/>
-                            <ellipse data-step="56" rx="17.0" ry="54" transform="translate(-9.1 -106.1) rotate(-39.2)"/>
-                            <ellipse data-step="175" rx="21.2" ry="54" transform="translate(94.7 36.5) rotate(76.9)"/>
-                            <ellipse data-step="125" rx="16.0" ry="54" transform="translate(-154.5 -2.9) rotate(-112.9)"/>
-                            <ellipse data-step="65" rx="16.0" ry="54" transform="translate(79.8 -132.3) rotate(7.1)"/>
-                            <ellipse data-step="115" rx="21.2" ry="54" transform="translate(-79.0 63.7) rotate(-163.1)"/>
-                            <ellipse data-step="5" rx="16.0" ry="54" transform="translate(74.7 135.2) rotate(127.1)"/>
-                            <ellipse data-step="55" rx="21.2" ry="54" transform="translate(-15.7 -100.3) rotate(-43.1)"/>
-                            <ellipse data-step="174" rx="25.3" ry="54" transform="translate(92.6 28.5) rotate(73.5)"/>
-                            <ellipse data-step="54" rx="25.3" ry="54" transform="translate(-21.6 -94.4) rotate(-46.5)"/>
-                            <ellipse data-step="6" rx="18.3" ry="54" transform="translate(67.0 144.3) rotate(133.1)"/>
-                            <ellipse data-step="126" rx="18.3" ry="54" transform="translate(-158.5 -14.1) rotate(-106.9)"/>
-                            <ellipse data-step="114" rx="25.3" ry="54" transform="translate(-70.9 65.9) rotate(-166.5)"/>
-                            <ellipse data-step="66" rx="18.3" ry="54" transform="translate(91.5 -130.2) rotate(13.1)"/>
-                            <ellipse data-step="67" rx="20.2" ry="54" transform="translate(103.1 -126.9) rotate(19.2)"/>
-                            <ellipse data-step="53" rx="29.1" ry="54" transform="translate(-26.9 -88.5) rotate(-49.5)"/>
-                            <ellipse data-step="7" rx="20.2" ry="54" transform="translate(58.3 152.7) rotate(139.2)"/>
-                            <ellipse data-step="127" rx="20.2" ry="54" transform="translate(-161.4 -25.8) rotate(-100.8)"/>
-                            <ellipse data-step="113" rx="29.1" ry="54" transform="translate(-63.2 67.6) rotate(-169.5)"/>
-                            <ellipse data-step="173" rx="29.1" ry="54" transform="translate(90.1 21.0) rotate(70.5)"/>
-                            <ellipse data-step="68" rx="21.9" ry="54" transform="translate(114.4 -122.2) rotate(25.5)"/>
-                            <ellipse data-step="8" rx="21.9" ry="54" transform="translate(48.7 160.2) rotate(145.5)"/>
-                            <ellipse data-step="128" rx="21.9" ry="54" transform="translate(-163.0 -37.9) rotate(-94.5)"/>
-                            <ellipse data-step="172" rx="32.5" ry="54" transform="translate(87.5 14.0) rotate(68.1)"/>
-                            <ellipse data-step="112" rx="32.5" ry="54" transform="translate(-55.9 68.8) rotate(-171.9)"/>
-                            <ellipse data-step="52" rx="32.5" ry="54" transform="translate(-31.6 -82.8) rotate(-51.9)"/>
-                            <ellipse data-step="69" rx="23.3" ry="54" transform="translate(125.2 -116.3) rotate(31.8)"/>
-                            <ellipse data-step="9" rx="23.3" ry="54" transform="translate(38.2 166.6) rotate(151.8)"/>
-                            <ellipse data-step="129" rx="23.3" ry="54" transform="translate(-163.3 -50.2) rotate(-88.2)"/>
-                            <ellipse data-step="111" rx="35.6" ry="54" transform="translate(-48.9 69.6) rotate(-173.7)"/>
-                            <ellipse data-step="171" rx="35.6" ry="54" transform="translate(84.8 7.6) rotate(66.3)"/>
-                            <ellipse data-step="51" rx="35.6" ry="54" transform="translate(-35.8 -77.2) rotate(-53.7)"/>
-                            <ellipse data-step="70" rx="24.5" ry="54" transform="translate(135.3 -109.2) rotate(38.2)"/>
-                            <ellipse data-step="170" rx="38.1" ry="54" transform="translate(82.1 1.6) rotate(65.3)"/>
-                            <ellipse data-step="10" rx="24.5" ry="54" transform="translate(26.9 171.8) rotate(158.2)"/>
-                            <ellipse data-step="110" rx="38.1" ry="54" transform="translate(-42.4 70.3) rotate(-174.7)"/>
-                            <ellipse data-step="130" rx="24.5" ry="54" transform="translate(-162.2 -62.6) rotate(-81.8)"/>
-                            <ellipse data-step="50" rx="38.1" ry="54" transform="translate(-39.7 -71.9) rotate(-54.7)"/>
-                            <ellipse data-step="71" rx="25.5" ry="54" transform="translate(144.7 -101.0) rotate(44.7)"/>
-                            <ellipse data-step="49" rx="40.2" ry="54" transform="translate(-43.2 -66.8) rotate(-55.0)"/>
-                            <ellipse data-step="109" rx="40.2" ry="54" transform="translate(-36.2 70.8) rotate(-175.0)"/>
-                            <ellipse data-step="169" rx="40.2" ry="54" transform="translate(79.5 -4.0) rotate(65.0)"/>
-                            <ellipse data-step="131" rx="25.5" ry="54" transform="translate(-159.8 -74.8) rotate(-75.3)"/>
-                            <ellipse data-step="11" rx="25.5" ry="54" transform="translate(15.1 175.8) rotate(164.7)"/>
-                            <ellipse data-step="12" rx="26.2" ry="54" transform="translate(2.8 178.4) rotate(171.3)"/>
-                            <ellipse data-step="132" rx="26.2" ry="54" transform="translate(-155.9 -86.7) rotate(-68.7)"/>
-                            <ellipse data-step="108" rx="41.9" ry="54" transform="translate(-30.4 71.4) rotate(-174.5)"/>
-                            <ellipse data-step="72" rx="26.2" ry="54" transform="translate(153.1 -91.6) rotate(51.3)"/>
-                            <ellipse data-step="168" rx="41.9" ry="54" transform="translate(77.0 -9.3) rotate(65.5)"/>
-                            <ellipse data-step="48" rx="41.9" ry="54" transform="translate(-46.6 -62.0) rotate(-54.5)"/>
-                            <ellipse data-step="13" rx="26.7" ry="54" transform="translate(-9.7 179.6) rotate(177.8)"/>
-                            <ellipse data-step="107" rx="43.0" ry="54" transform="translate(-24.9 72.0) rotate(-173.2)"/>
-                            <ellipse data-step="133" rx="26.7" ry="54" transform="translate(-150.7 -98.2) rotate(-62.2)"/>
-                            <ellipse data-step="167" rx="43.0" ry="54" transform="translate(74.8 -14.4) rotate(66.8)"/>
-                            <ellipse data-step="73" rx="26.7" ry="54" transform="translate(160.4 -81.4) rotate(57.8)"/>
-                            <ellipse data-step="47" rx="43.0" ry="54" transform="translate(-49.9 -57.6) rotate(-53.2)"/>
-                            <ellipse data-step="74" rx="27.0" ry="54" transform="translate(166.5 -70.3) rotate(64.5)"/>
-                            <ellipse data-step="14" rx="27.0" ry="54" transform="translate(-22.3 179.3) rotate(-175.5)"/>
-                            <ellipse data-step="134" rx="27.0" ry="54" transform="translate(-144.1 -109.0) rotate(-55.5)"/>
-                            <ellipse data-step="166" rx="43.7" ry="54" transform="translate(72.8 -19.4) rotate(68.8)"/>
-                            <ellipse data-step="46" rx="43.7" ry="54" transform="translate(-53.2 -53.3) rotate(-51.2)"/>
-                            <ellipse data-step="106" rx="43.7" ry="54" transform="translate(-19.6 72.7) rotate(-171.2)"/>
-                            <ellipse data-step="15" rx="27.1" ry="54" transform="translate(-34.8 177.6) rotate(-168.9)"/>
-                            <ellipse data-step="135" rx="27.1" ry="54" transform="translate(-136.4 -119.0) rotate(-48.9)"/>
-                            <ellipse data-step="75" rx="27.1" ry="54" transform="translate(171.2 -58.7) rotate(71.1)"/>
-                            <ellipse data-step="105" rx="43.9" ry="54" transform="translate(-14.4 73.6) rotate(-168.9)"/>
-                            <ellipse data-step="165" rx="43.9" ry="54" transform="translate(71.0 -24.3) rotate(71.1)"/>
-                            <ellipse data-step="45" rx="43.9" ry="54" transform="translate(-56.5 -49.3) rotate(-48.9)"/>
-                            <ellipse data-step="164" rx="43.7" ry="54" transform="translate(69.4 -29.3) rotate(73.4)"/>
-                            <ellipse data-step="136" rx="27.0" ry="54" transform="translate(-127.6 -128.0) rotate(-42.3)"/>
-                            <ellipse data-step="104" rx="43.7" ry="54" transform="translate(-9.3 74.7) rotate(-166.6)"/>
-                            <ellipse data-step="76" rx="27.0" ry="54" transform="translate(174.6 -46.5) rotate(77.7)"/>
-                            <ellipse data-step="16" rx="27.0" ry="54" transform="translate(-47.1 174.5) rotate(-162.3)"/>
-                            <ellipse data-step="44" rx="43.7" ry="54" transform="translate(-60.1 -45.4) rotate(-46.6)"/>
-                            <ellipse data-step="17" rx="26.7" ry="54" transform="translate(-58.8 169.9) rotate(-155.7)"/>
-                            <ellipse data-step="137" rx="26.7" ry="54" transform="translate(-117.8 -135.9) rotate(-35.7)"/>
-                            <ellipse data-step="103" rx="43.0" ry="54" transform="translate(-4.1 76.0) rotate(-164.7)"/>
-                            <ellipse data-step="77" rx="26.7" ry="54" transform="translate(176.6 -34.0) rotate(84.3)"/>
-                            <ellipse data-step="43" rx="43.0" ry="54" transform="translate(-63.8 -41.6) rotate(-44.7)"/>
-                            <ellipse data-step="163" rx="43.0" ry="54" transform="translate(67.9 -34.5) rotate(75.3)"/>
-                            <ellipse data-step="42" rx="41.9" ry="54" transform="translate(-67.8 -37.7) rotate(-43.3)"/>
-                            <ellipse data-step="138" rx="26.2" ry="54" transform="translate(-107.1 -142.7) rotate(-29.1)"/>
-                            <ellipse data-step="78" rx="26.2" ry="54" transform="translate(177.1 -21.5) rotate(90.9)"/>
-                            <ellipse data-step="102" rx="41.9" ry="54" transform="translate(1.2 77.6) rotate(-163.3)"/>
-                            <ellipse data-step="162" rx="41.9" ry="54" transform="translate(66.6 -39.9) rotate(76.7)"/>
-                            <ellipse data-step="18" rx="26.2" ry="54" transform="translate(-70.0 164.1) rotate(-149.1)"/>
-                            <ellipse data-step="19" rx="25.5" ry="54" transform="translate(-80.3 157.1) rotate(-142.5)"/>
-                            <ellipse data-step="41" rx="40.2" ry="54" transform="translate(-72.1 -33.7) rotate(-42.8)"/>
-                            <ellipse data-step="101" rx="40.2" ry="54" transform="translate(6.8 79.3) rotate(-162.8)"/>
-                            <ellipse data-step="79" rx="25.5" ry="54" transform="translate(176.2 -8.9) rotate(97.5)"/>
-                            <ellipse data-step="139" rx="25.5" ry="54" transform="translate(-95.8 -148.1) rotate(-22.5)"/>
-                            <ellipse data-step="161" rx="40.2" ry="54" transform="translate(65.3 -45.5) rotate(77.2)"/>
-                            <ellipse data-step="20" rx="24.5" ry="54" transform="translate(-89.8 148.9) rotate(-136.0)"/>
-                            <ellipse data-step="160" rx="38.1" ry="54" transform="translate(63.9 -51.6) rotate(76.9)"/>
-                            <ellipse data-step="80" rx="24.5" ry="54" transform="translate(173.9 3.3) rotate(104.0)"/>
-                            <ellipse data-step="100" rx="38.1" ry="54" transform="translate(12.7 81.1) rotate(-163.1)"/>
-                            <ellipse data-step="140" rx="24.5" ry="54" transform="translate(-84.1 -152.2) rotate(-16.0)"/>
-                            <ellipse data-step="40" rx="38.1" ry="54" transform="translate(-76.6 -29.5) rotate(-43.1)"/>
-                            <ellipse data-step="21" rx="23.3" ry="54" transform="translate(-98.2 139.8) rotate(-129.6)"/>
-                            <ellipse data-step="141" rx="23.3" ry="54" transform="translate(-72.0 -155.0) rotate(-9.6)"/>
-                            <ellipse data-step="81" rx="23.3" ry="54" transform="translate(170.2 15.2) rotate(110.4)"/>
-                            <ellipse data-step="99" rx="35.6" ry="54" transform="translate(19.0 83.0) rotate(-164.1)"/>
-                            <ellipse data-step="159" rx="35.6" ry="54" transform="translate(62.3 -58.0) rotate(75.9)"/>
-                            <ellipse data-step="39" rx="35.6" ry="54" transform="translate(-81.4 -25.0) rotate(-44.1)"/>
-                            <ellipse data-step="142" rx="21.9" ry="54" transform="translate(-59.7 -156.4) rotate(-3.3)"/>
-                            <ellipse data-step="38" rx="32.5" ry="54" transform="translate(-86.3 -20.1) rotate(-45.9)"/>
+                            <!-- One third of the knot, repeated for the static preview without JavaScript. -->
+                            <g id="back-discs">
+                                <ellipse rx="4.1" ry="35.3" transform="translate(96.6 84) rotate(97.7)"/>
+                                <ellipse rx="5.2" ry="35.4" transform="translate(93.9 97.7) rotate(104.6)"/>
+                                <ellipse rx="5.4" ry="35.4" transform="translate(11.8 -119.6) rotate(-29.1)"/>
+                                <ellipse rx="7.2" ry="35.7" transform="translate(89.6 111) rotate(111.5)"/>
+                                <ellipse rx="8.6" ry="35.7" transform="translate(0 -112.1) rotate(-35.7)"/>
+                                <ellipse rx="9.3" ry="36.1" transform="translate(83.8 123.5) rotate(118.3)"/>
+                                <ellipse rx="12.6" ry="36.4" transform="translate(-10.5 -103.6) rotate(-41.9)"/>
+                                <ellipse rx="11.3" ry="36.7" transform="translate(76.6 135.1) rotate(125.2)"/>
+                                <ellipse rx="17" ry="37.3" transform="translate(-19.7 -94.5) rotate(-47.5)"/>
+                                <ellipse rx="13.1" ry="37.5" transform="translate(68.3 145.5) rotate(131.9)"/>
+                                <ellipse rx="14.8" ry="38.3" transform="translate(58.9 154.8) rotate(138.6)"/>
+                                <ellipse rx="21.6" ry="38.5" transform="translate(-27.6 -85.2) rotate(-52.2)"/>
+                                <ellipse rx="16.3" ry="39.2" transform="translate(48.7 162.8) rotate(145.2)"/>
+                                <ellipse rx="26.2" ry="39.9" transform="translate(-34.2 -76.1) rotate(-55.5)"/>
+                                <ellipse rx="17.8" ry="40.2" transform="translate(37.8 169.5) rotate(151.8)"/>
+                                <ellipse rx="19.1" ry="41.2" transform="translate(26.4 174.8) rotate(158.3)"/>
+                                <ellipse rx="30.4" ry="41.5" transform="translate(-39.8 -67.6) rotate(-57)"/>
+                                <ellipse rx="20.2" ry="42.3" transform="translate(14.5 178.8) rotate(164.8)"/>
+                                <ellipse rx="34" ry="43.3" transform="translate(-44.8 -59.9) rotate(-56.2)"/>
+                                <ellipse rx="21.3" ry="43.4" transform="translate(2.4 181.4) rotate(171.3)"/>
+                                <ellipse rx="22.2" ry="44.6" transform="translate(-9.9 182.5) rotate(177.7)"/>
+                                <ellipse rx="37" ry="45.2" transform="translate(-49.7 -53) rotate(-53.2)"/>
+                                <ellipse rx="23.1" ry="45.7" transform="translate(-22.1 182.3) rotate(-175.9)"/>
+                                <ellipse rx="23.7" ry="46.9" transform="translate(-34.3 180.8) rotate(-169.5)"/>
+                                <ellipse rx="39" ry="47.1" transform="translate(-54.7 -46.8) rotate(-48.7)"/>
+                                <ellipse rx="24.3" ry="48.1" transform="translate(-46.1 177.9) rotate(-163)"/>
+                                <ellipse rx="40" ry="49.1" transform="translate(-60.3 -41) rotate(-44.3)"/>
+                                <ellipse rx="24.6" ry="49.2" transform="translate(-57.6 173.7) rotate(-156.6)"/>
+                                <ellipse rx="24.8" ry="50.4" transform="translate(-68.6 168.1) rotate(-150.2)"/>
+                                <ellipse rx="39.7" ry="51" transform="translate(-66.5 -35.2) rotate(-41.5)"/>
+                                <ellipse rx="24.7" ry="51.5" transform="translate(-79 161.4) rotate(-143.7)"/>
+                                <ellipse rx="24.4" ry="52.6" transform="translate(-88.6 153.4) rotate(-137.2)"/>
+                                <ellipse rx="38.1" ry="52.7" transform="translate(-73.6 -29.1) rotate(-41.1)"/>
+                            </g>
+                            <use href="#back-discs" transform="rotate(120)"/>
+                            <use href="#back-discs" transform="rotate(240)"/>
+                            <g id="front-discs">
+                                <ellipse rx="23.9" ry="53.7" transform="translate(-97.4 144.4) rotate(-130.7)"/>
+                                <ellipse rx="35" ry="54.3" transform="translate(-81.3 -22.2) rotate(-42.8)"/>
+                                <ellipse rx="23" ry="54.6" transform="translate(-105.2 134.2) rotate(-124.1)"/>
+                                <ellipse rx="21.7" ry="55.6" transform="translate(-111.8 123.1) rotate(-117.5)"/>
+                                <ellipse rx="30.5" ry="55.7" transform="translate(-89.3 -14.2) rotate(-46.4)"/>
+                                <ellipse rx="20" ry="56.4" transform="translate(-117.2 111.1) rotate(-110.9)"/>
+                                <ellipse rx="25.1" ry="56.9" transform="translate(-97.5 -5) rotate(-51.2)"/>
+                                <ellipse rx="17.9" ry="57.2" transform="translate(-121.2 98.4) rotate(-104.1)"/>
+                                <ellipse rx="19.1" ry="57.7" transform="translate(-105.1 5.6) rotate(-56.9)"/>
+                                <ellipse rx="15.3" ry="57.8" transform="translate(-123.7 85.1) rotate(-97.3)"/>
+                                <ellipse rx="12.2" ry="58.3" transform="translate(-124.6 71.3) rotate(-90.5)"/>
+                                <ellipse rx="13.2" ry="58.3" transform="translate(-111.9 17.4) rotate(-63.2)"/>
+                                <ellipse rx="9" ry="58.6" transform="translate(-123.9 57.4) rotate(-83.6)"/>
+                                <ellipse rx="8.5" ry="58.7" transform="translate(-117.5 30.1) rotate(-69.9)"/>
+                                <ellipse rx="6.9" ry="58.7" transform="translate(-121.5 43.6) rotate(-76.7)"/>
+                            </g>
+                            <use href="#front-discs" transform="rotate(120)"/>
+                            <use href="#front-discs" transform="rotate(240)"/>
                         </g>
-                        <g id="upper">
-                            <ellipse data-step="22" rx="21.9" ry="54" transform="translate(-105.5 129.9) rotate(-123.3)"/>
-                            <ellipse data-step="82" rx="21.9" ry="54" transform="translate(165.3 26.5) rotate(116.7)"/>
-                            <ellipse data-step="98" rx="32.5" ry="54" transform="translate(25.8 84.8) rotate(-165.9)"/>
-                            <ellipse data-step="158" rx="32.5" ry="54" transform="translate(60.5 -64.7) rotate(74.1)"/>
-                            <ellipse data-step="83" rx="20.2" ry="54" transform="translate(159.2 37.0) rotate(123.0)"/>
-                            <ellipse data-step="97" rx="29.1" ry="54" transform="translate(33.0 86.4) rotate(-168.4)"/>
-                            <ellipse data-step="23" rx="20.2" ry="54" transform="translate(-111.7 119.4) rotate(-117.0)"/>
-                            <ellipse data-step="143" rx="20.2" ry="54" transform="translate(-47.5 -156.4) rotate(3.0)"/>
-                            <ellipse data-step="157" rx="29.1" ry="54" transform="translate(58.4 -71.8) rotate(71.6)"/>
-                            <ellipse data-step="37" rx="29.1" ry="54" transform="translate(-91.4 -14.6) rotate(-48.4)"/>
-                            <ellipse data-step="24" rx="18.3" ry="54" transform="translate(-116.6 108.4) rotate(-110.9)"/>
-                            <ellipse data-step="144" rx="18.3" ry="54" transform="translate(-35.6 -155.1) rotate(9.1)"/>
-                            <ellipse data-step="84" rx="18.3" ry="54" transform="translate(152.1 46.8) rotate(129.1)"/>
-                            <ellipse data-step="96" rx="25.3" ry="54" transform="translate(40.8 87.8) rotate(-171.3)"/>
-                            <ellipse data-step="156" rx="25.3" ry="54" transform="translate(55.7 -79.2) rotate(68.7)"/>
-                            <ellipse data-step="36" rx="25.3" ry="54" transform="translate(-96.5 -8.6) rotate(-51.3)"/>
-                            <ellipse data-step="145" rx="16.0" ry="54" transform="translate(-23.9 -152.6) rotate(15.1)"/>
-                            <ellipse data-step="85" rx="16.0" ry="54" transform="translate(144.1 55.6) rotate(135.1)"/>
-                            <ellipse data-step="25" rx="16.0" ry="54" transform="translate(-120.2 97.0) rotate(-104.9)"/>
-                            <ellipse data-step="95" rx="21.2" ry="54" transform="translate(49.1 88.9) rotate(-174.8)"/>
-                            <ellipse data-step="155" rx="21.2" ry="54" transform="translate(52.4 -86.9) rotate(65.2)"/>
-                            <ellipse data-step="35" rx="21.2" ry="54" transform="translate(-101.5 -1.9) rotate(-54.8)"/>
-                            <ellipse data-step="146" rx="13.4" ry="54" transform="translate(-12.8 -149.0) rotate(21.0)"/>
-                            <ellipse data-step="86" rx="13.4" ry="54" transform="translate(135.4 63.4) rotate(141.0)"/>
-                            <ellipse data-step="154" rx="17.0" ry="54" transform="translate(48.5 -94.8) rotate(61.4)"/>
-                            <ellipse data-step="34" rx="17.0" ry="54" transform="translate(-106.3 5.4) rotate(-58.6)"/>
-                            <ellipse data-step="94" rx="17.0" ry="54" transform="translate(57.8 89.4) rotate(-178.6)"/>
-                            <ellipse data-step="26" rx="13.4" ry="54" transform="translate(-122.6 85.6) rotate(-99.0)"/>
-                            <ellipse data-step="27" rx="10.5" ry="54" transform="translate(-123.9 74.2) rotate(-93.3)"/>
-                            <ellipse data-step="147" rx="10.5" ry="54" transform="translate(-2.3 -144.4) rotate(26.7)"/>
-                            <ellipse data-step="87" rx="10.5" ry="54" transform="translate(126.2 70.2) rotate(146.7)"/>
-                            <ellipse data-step="153" rx="12.6" ry="54" transform="translate(43.8 -102.7) rotate(57.2)"/>
-                            <ellipse data-step="93" rx="12.6" ry="54" transform="translate(67.0 89.3) rotate(177.2)"/>
-                            <ellipse data-step="33" rx="12.6" ry="54" transform="translate(-110.8 13.4) rotate(-62.8)"/>
-                            <ellipse data-step="152" rx="8.3" ry="54" transform="translate(38.3 -110.5) rotate(52.7)"/>
-                            <ellipse data-step="92" rx="8.3" ry="54" transform="translate(76.6 88.4) rotate(172.7)"/>
-                            <ellipse data-step="28" rx="7.3" ry="54" transform="translate(-124.0 62.9) rotate(-87.7)"/>
-                            <ellipse data-step="88" rx="7.3" ry="54" transform="translate(116.5 75.9) rotate(152.3)"/>
-                            <ellipse data-step="148" rx="7.3" ry="54" transform="translate(7.5 -138.8) rotate(32.3)"/>
-                            <ellipse data-step="32" rx="8.3" ry="54" transform="translate(-114.9 22.1) rotate(-67.3)"/>
-                            <ellipse data-step="29" rx="3.8" ry="54" transform="translate(-123.0 52.0) rotate(-82.3)"/>
-                            <ellipse data-step="89" rx="3.8" ry="54" transform="translate(106.5 80.5) rotate(157.7)"/>
-                            <ellipse data-step="149" rx="3.8" ry="54" transform="translate(16.5 -132.5) rotate(37.7)"/>
-                            <ellipse data-step="31" rx="4.1" ry="54" transform="translate(-118.3 31.5) rotate(-72.1)"/>
-                            <ellipse data-step="91" rx="4.1" ry="54" transform="translate(86.5 86.7) rotate(167.9)"/>
-                            <ellipse data-step="151" rx="4.1" ry="54" transform="translate(31.9 -118.2) rotate(47.9)"/>
-                            <ellipse data-step="30" rx="1" ry="54" transform="translate(-121.1 41.5) rotate(-77.1)"/>
-                            <ellipse data-step="150" rx="1" ry="54" transform="translate(24.6 -125.6) rotate(42.9)"/>
-                            <ellipse data-step="90" rx="1" ry="54" transform="translate(96.5 84.1) rotate(162.9)"/>
-                        </g>
+                        <g id="upper"></g>
                     </g>
                     <mask id="ribs" maskUnits="userSpaceOnUse" x="-265" y="-250" width="530" height="500">
                         <rect x="-265" y="-250" width="530" height="500" fill="white"/>
@@ -797,30 +679,31 @@
     <script>
         // SVG paint order controls depth. The step numbers follow the continuous loop.
         const knot = document.querySelector(".knot svg");
-        const discs = [...knot.querySelectorAll("[data-step]")].sort((a, b) => a.dataset.step - b.dataset.step);
         const motion = matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)");
 
-        // Tilt each orbit around the line from the knot's center to the body.
+        // Each starting position sets the orbit's radius and axis of tilt.
         const far = knot.querySelector("#far");
         const near = knot.querySelector("#near");
-        const bodies = [...far.children].map((body, i) => {
+        const eyes = [...far.children].map(body => {
             const position = body.transform.baseVal.getItem(0);
             const {e: x, f: y} = position.matrix;
-            const tilt = (60 + Math.random() * 18) * Math.PI / 180;
-            const speed = 2 * Math.PI / [32000, 37000][i];
-            return {body, position, x, y, speed, projection: Math.cos(tilt), depth: Math.sin(tilt) * (i % 2 ? -1 : 1)};
+            const tilt = Number(body.dataset.tilt) * Math.PI / 180;
+            return {
+                body, position, x, y,
+                speed: 2 * Math.PI / (1000 * Number(body.dataset.period)),
+                projection: Math.cos(tilt),
+                depth: Math.sin(tilt),
+                lid: body.querySelector('use[href="#eye"]'),
+                pupil: body.querySelector('use[href="#pupil"]'),
+                opening: body.querySelector("clipPath use"),
+                blinkAt: 0
+            };
         });
 
         const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
         let frame;
         let start;
 
-        const eyes = bodies.map(({body}, i) => ({
-            lid: body.querySelector('use[href="#eye"]'),
-            pupil: body.querySelector('use[href="#pupil"]'),
-            opening: knot.querySelector(i === 0 ? "#left-opening use" : "#right-opening use"),
-            blinkAt: 0
-        }));
         let cursor = null;
 
         window.addEventListener("pointermove", event => {
@@ -863,33 +746,88 @@
             return {x: x / length, y: y / length, z: z / length};
         }
 
-        // Reconstruct the three depth cycles from the projected rib centers.
+        // The trefoil winds twice around the origin and passes front to back three times.
+        // Its derivative is the normal of each circular cross-section.
         const depthRadius = 70;
-        const pawReach = 31;
-        const tube = [discs[0], ...discs.slice(1).reverse()].map((disc, i) => {
-            const {e, f} = disc.transform.baseVal.getItem(0).matrix;
-            return {x: e, y: f, z: -depthRadius * Math.cos(6 * Math.PI * i / discs.length)};
-        });
-
-        // Bank around the inside of the tube, favoring the near and far walls.
-        // Projecting into the rib plane keeps the paws normal to the wall.
-        const radius = discs[0].ry.baseVal.value;
-        const track = tube.map((center, i) => {
-            const back = tube[(i + tube.length - 2) % tube.length];
-            const ahead = tube[(i + 2) % tube.length];
-            const dx = ahead.x - back.x;
-            const dy = ahead.y - back.y;
-            const dz = ahead.z - back.z;
+        const radius = 47;
+        function section(t) {
+            const angle = 41 * Math.PI / 180 + 2 * t;
+            const r = 128 + 56 * Math.sin(3 * t);
+            const dr = 3 * 56 * Math.cos(3 * t);
+            const x = r * Math.cos(angle);
+            const y = r * Math.sin(angle);
+            const z = -depthRadius * Math.cos(3 * t);
+            const dx = dr * Math.cos(angle) - 2 * y;
+            const dy = dr * Math.sin(angle) + 2 * x;
+            const dz = 3 * depthRadius * Math.sin(3 * t);
             const length = Math.hypot(dx, dy, dz);
             const tangent = {x: dx / length, y: dy / length, z: dz / length};
+            return {x, y, z, tangent, scale: 1 + 0.25 * z / depthRadius};
+        }
+
+        // Space the ribs by distance along the 3D curve, including the closing segment.
+        const samples = 360;
+        const stepAngle = 2 * Math.PI / samples;
+        const centers = Array.from({length: samples}, (_, i) => section(i * stepAngle));
+        const lengths = [0];
+        centers.forEach((a, i) => {
+            const b = centers[(i + 1) % samples];
+            lengths.push(lengths[i] + Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z));
+        });
+
+        const count = 144;
+        const ribs = Array.from({length: count}, (_, i) => {
+            const distance = lengths.at(-1) * i / count;
+            const j = lengths.findIndex(length => length > distance) - 1;
+            const fraction = (distance - lengths[j]) / (lengths[j + 1] - lengths[j]);
+            const center = section((j + fraction) * stepAngle);
+            const angle = Math.atan2(center.tangent.y, center.tangent.x) * 180 / Math.PI;
+            return {...center, angle, size: radius, target: radius, hold: 0};
+        });
+
+        // Project a thin, rounded disc. Its edge retains a little thickness
+        // when the normal lies in the screen plane at a crossing.
+        function discRadii({tangent, size, scale}) {
+            const halfThickness = 5.5;
+            const minor = Math.hypot(size * tangent.z, halfThickness * Math.hypot(tangent.x, tangent.y));
+            return {rx: scale * minor, ry: scale * size};
+        }
+
+        function resizeDisc(disc, rib) {
+            const {rx, ry} = discRadii(rib);
+            disc.setAttribute("rx", rx);
+            disc.setAttribute("ry", ry);
+        }
+
+        const lower = knot.querySelector("#lower");
+        const upper = knot.querySelector("#upper");
+        lower.replaceChildren();
+        const discs = ribs.map((rib, i) => {
+            const disc = document.createElementNS(knot.namespaceURI, "ellipse");
+            disc.dataset.step = i;
+            disc.setAttribute("transform", `translate(${rib.x} ${rib.y}) rotate(${rib.angle})`);
+            resizeDisc(disc, rib);
+            return disc;
+        });
+        ribs.map((rib, i) => ({disc: discs[i], depth: rib.z}))
+            .sort((a, b) => a.depth - b.depth)
+            .forEach(({disc, depth}) => {
+                const layer = depth > depthRadius / 2 ? upper : lower;
+                layer.append(disc);
+            });
+
+        // The dog runs against the numbering of the ribs.
+        const tube = [centers[0], ...centers.slice(1).reverse()];
+        const pawReach = 31;
+        const track = tube.map(center => {
+            const {tangent, scale} = center;
             // Sweep farther around the wall on the wide, receding arcs.
-            const bank = 2 + 24 * Math.min(0, tangent.z) ** 2;
+            const bank = 2 + 24 * Math.max(0, tangent.z) ** 2;
             const down = perpendicular({...center, z: bank * center.z}, tangent);
-            const scale = 1 + 0.25 * center.z / depthRadius;
             const contact = {
-                x: center.x + radius * down.x,
-                y: center.y + radius * down.y,
-                z: center.z + radius * down.z
+                x: center.x + radius * scale * down.x,
+                y: center.y + radius * scale * down.y,
+                z: center.z + radius * scale * down.z
             };
             const x = contact.x - down.x * pawReach * scale;
             const y = contact.y - down.y * pawReach * scale;
@@ -903,8 +841,8 @@
         const crestSpeed = 150;
         const speed = p => Math.sqrt(crestSpeed ** 2 + 2 * gravity * (p.y - crest));
         track.forEach((p, i) => {
-            const back = track[(i + track.length - 2) % track.length];
-            const ahead = track[(i + 2) % track.length];
+            const back = track[(i + track.length - 4) % track.length];
+            const ahead = track[(i + 4) % track.length];
             // The spine follows the chord between hind and front paw contacts.
             p.forward = perpendicular({
                 x: ahead.contact.x - back.contact.x,
@@ -1167,7 +1105,7 @@
         function escapeKnot(elapsed) {
             if (returnTime !== undefined) return runHome(elapsed);
             const unwind = elapsed - 350;
-            const interval = 24;
+            const interval = 30;
             while (removed < discs.length && unwind >= removed * interval) {
                 discs[(firstDisc + removed) % discs.length].style.display = "none";
                 removed++;
@@ -1205,18 +1143,26 @@
         }
 
         function orbit(time) {
-            for (const {body, position, x, y, speed, projection, depth} of bodies) {
+            for (const eye of eyes) {
+                const {body, position, x, y, speed, projection, depth} = eye;
                 const angle = (time - start) * speed;
                 const cos = Math.cos(angle);
                 const sin = Math.sin(angle);
-                const z = sin * depth;
-                const layer = z > 0 ? near : far;
-                if (body.parentNode !== layer) layer.append(body);
-
+                eye.z = sin * depth;
                 position.setTranslate(x * cos - y * sin * projection, y * cos + x * sin * projection);
-                body.firstElementChild.setAttribute("transform", `scale(${1 + 0.25 * z})`);
+                body.firstElementChild.setAttribute("transform", `scale(${1 + 0.25 * eye.z})`);
+            }
+
+            // Eyes can also pass each other on the same side of the knot.
+            let previous = null;
+            for (const {body, z} of [...eyes].sort((a, b) => a.z - b.z)) {
+                const layer = z > 0 ? near : far;
+                const next = previous?.parentNode === layer ? previous.nextElementSibling : layer.firstElementChild;
+                if (body !== next) layer.insertBefore(body, next);
+                previous = body;
             }
             look(time - start);
+            updateWave(time);
             if (escapeStart === null) run(time - start);
             else escapeKnot(time - escapeStart);
             if (stage && !stage.isConnected) return;
@@ -1226,60 +1172,56 @@
         function updateOrbit() {
             cancelAnimationFrame(frame);
             if (escapeStart !== null) return finishEscape();
-            eyes[0].blinkAt = 2000 + Math.random() * 900;
-            eyes[1].blinkAt = 3700 + Math.random() * 1100;
+            eyes.forEach((eye, i) => {
+                eye.blinkAt = 2000 + 1500 * i + Math.random() * 900;
+            });
             start = performance.now();
             orbit(start);
         }
         reducedMotion.addEventListener("change", updateOrbit);
-        updateOrbit();
 
-        // Radii from the crest out to the slight contraction on either side.
-        const profile = [68, 67, 64, 60, 55, 52, 50, 51, 53];
-        const restingRadius = discs[0].getAttribute("ry");
+        // A passing wave expands each disc, then contracts it slightly.
+        const profile = [12, 11, 8, 4, 0, -3, -4, -2];
         let active = null;
-
-        function shape(center, reset) {
-            if (center === null) return;
-            for (let offset = 1 - profile.length; offset < profile.length; offset++) {
-                const index = (center + offset + discs.length) % discs.length;
-                const radius = reset ? restingRadius : profile[Math.abs(offset)];
-                discs[index].setAttribute("ry", radius);
-            }
-        }
-
-        // Finish the rise even if the pointer moves on before the next frame.
-        const releases = new Map();
-
-        function peak(disc) {
-            clearTimeout(releases.get(disc));
-            disc.classList.add("crest");
-            releases.set(disc, setTimeout(() => {
-                disc.classList.remove("crest");
-                releases.delete(disc);
-            }, 125));
-        }
+        let lastWave = 0;
+        let waving = false;
 
         function swell(step) {
             if (step === active) return;
             const previous = active;
             active = step;
-            shape(previous, true);
+            waving = true;
+            for (const rib of ribs) rib.target = radius;
             if (step === null) return;
 
-            shape(step, false);
-            peak(discs[step]);
-            if (previous === null) return;
-
-            // Bridge short gaps between samples along the loop, including its seam.
-            const count = discs.length;
-            let gap = step - previous;
-            if (Math.abs(gap) > count / 2) gap -= Math.sign(gap) * count;
-            if (Math.abs(gap) >= profile.length) return;
-
-            for (let i = 1; i < Math.abs(gap); i++) {
-                peak(discs[(previous + Math.sign(gap) * i + count) % count]);
+            for (let offset = 1 - profile.length; offset < profile.length; offset++) {
+                ribs[(step + offset + count) % count].target += profile[Math.abs(offset)];
             }
+
+            // Hold the crest across short pointer jumps, including the loop seam.
+            let gap = previous === null ? 0 : previous - step;
+            if (Math.abs(gap) > count / 2) gap -= Math.sign(gap) * count;
+            if (Math.abs(gap) >= profile.length) gap = 0;
+            const until = performance.now() + 125;
+            for (let i = 0; i <= Math.abs(gap); i++) {
+                ribs[(step + i * Math.sign(gap) + count) % count].hold = until;
+            }
+        }
+
+        function updateWave(time) {
+            if (!waving) return;
+            const elapsed = Math.max(0, Math.min(50, time - lastWave));
+            lastWave = time;
+            waving = false;
+            ribs.forEach((rib, i) => {
+                const target = time < rib.hold ? radius + profile[0] : rib.target;
+                if (rib.size === target) return;
+                const ease = Math.exp(-elapsed / (target > rib.size ? 30 : 90));
+                rib.size = target + (rib.size - target) * ease;
+                if (Math.abs(rib.size - target) < 0.02) rib.size = target;
+                resizeDisc(discs[i], rib);
+                waving = true;
+            });
         }
 
         knot.addEventListener("pointermove", event => {
@@ -1291,13 +1233,14 @@
         knot.addEventListener("pointerleave", () => swell(null));
         motion.addEventListener("change", () => {
             swell(null);
-            for (const [disc, timer] of releases) {
-                clearTimeout(timer);
-                disc.classList.remove("crest");
-            }
-            releases.clear();
-            discs[0].parentNode.parentNode.getAnimations({subtree: true}).forEach(animation => animation.cancel());
+            waving = false;
+            ribs.forEach((rib, i) => {
+                rib.hold = 0;
+                rib.size = radius;
+                resizeDisc(discs[i], rib);
+            });
         });
+        updateOrbit();
     </script>
 </body>
 
