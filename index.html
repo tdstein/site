@@ -1,10 +1,10 @@
-<!DOCTYPE HTML>
-<html>
+<!DOCTYPE html>
+<html lang="en">
 
 <head>
     <title>Taylor Steinberg</title>
 
-    <meta charset="UTF-16">
+    <meta charset="UTF-8">
     <meta name="description" content="This is the personal website of Taylor Steinberg">
     <meta name="author" content="Taylor Steinberg">
     <meta name="robots" content="index, follow" />
@@ -12,27 +12,28 @@
     <link rel="icon" href="https://www.gravatar.com/avatar/e041ed9b4032e148f7a3c7ae77ea0886">
 
     <style>
-        html {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-            padding: 1em;
-        }
-
         body {
-            padding: 0 20%;
-            float: left;
-            width: 60%;
+            max-width: 38em;
+            margin: 3em auto;
+            padding: 0 1em;
+            color: black;
+            background: white;
+            font-size: 112.5%;
+            line-height: 1.5;
         }
 
-        @media screen and (max-width: 800px) {
-            body {
-                float: none;
-                width: auto;
-                padding: 0;
-            }
+        a {
+            color: inherit;
         }
 
-        p {
-            line-height: 1.5em;
+        nav {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1em;
+        }
+
+        svg {
+            display: block;
         }
     </style>
 </head>
@@ -40,37 +41,75 @@
 <body>
 
     <nav>
-        <a href="./index.html">Home</a> |
-        <a href="https://blog.taylorsteinberg.com">Blog</a> |
-        <a href="https://github.com/tdstein/">GitHub</a> |
-        <a href="https://www.linkedin.com/in/tdstein/">LinkedIn</a>
+        <a href="https://github.com/tdstein/" aria-label="GitHub" title="GitHub">
+            <svg width="24" height="24" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38
+                    0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13
+                    -.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66
+                    .07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15
+                    -.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.86
+                    c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12
+                    .51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48
+                    0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8
+                    c0-4.42-3.58-8-8-8Z"/>
+            </svg>
+        </a>
+        <a href="https://www.linkedin.com/in/tdstein/" aria-label="LinkedIn" title="LinkedIn">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+                <rect width="24" height="24" rx="1.8"/>
+                <circle cx="5.35" cy="5.4" r="2.07" fill="white"/>
+                <path fill="white" d="M3.56 9h3.58v11.45H3.56zM9.37 9h3.41v1.56h.05
+                    c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28H16.9v-5.57
+                    c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.37z"/>
+            </svg>
+        </a>
     </nav>
 
-    <h1>Taylor Steinberg</h1>
+    <main>
+        <h1>Taylor Steinberg</h1>
 
-    <p>
-        I'm working on Connect at <a href="https://www.posit.co">Posit</a>. I helped build the machine learning and data
-        platform for cancer care at <a href="https://www.crunchbase.com/organization/projectronin">Rōnin</a>. I created
-        full-stack microservices for the Precision Health Cloud at <a
-            href="https://www.crunchbase.com/organization/lifeomic">LifeOmic</a>. I learned data science and applied it
-        to health care cost and quality problems at <a href="https://www.premierinc.com">Premier</a>. I gained
-        expierence as an intern at <a href="https://www.crunchbase.com/organization/rigor">Rigor</a>.
-    </p>
+        <p>
+            I spent four years at <a href="https://www.posit.co">Posit</a> building tools for data scientists
+            to publish and share their work. I worked on the infrastructure that powers Posit Connect,
+            from application execution and security to observability. I created the Posit SDK, which
+            surpassed 317,000 downloads and was adopted by teams at companies including Netflix. I contributed
+            to 18 other open-source projects at Posit, including the Posit CLI and Positron.
+        </p>
 
-    <ul>
-        <li>
-            <a href="https://posit.co/blog/ml-posit-connect-airflow/">Machine learning development with Posit Connect
-                and Airflow</a>
-        </li>
-        <li>
-            <a href="https://youtu.be/qO4WI-doAHY">Introduction to Apache Spark</a>
-        </li>
-        <li>
-            <a href="https://youtu.be/M_e2owqssfI">How to Create a Text Mining Algorithm with Python</a>
-        </li>
+        <p>
+            I learned data science at <a href="https://www.premierinc.com">Premier</a>,
+            where I studied the cost and quality of health care. Before that, I interned at
+            <a href="https://www.crunchbase.com/organization/rigor">Rigor</a>.
+        </p>
 
-    </ul>
+        <p>
+            At <a href="https://www.crunchbase.com/organization/lifeomic">LifeOmic</a>,
+            I built microservices for the Precision Health Cloud. Later, I helped build the
+            data and machine learning platform for cancer care at
+            <a href="https://www.crunchbase.com/organization/projectronin">Rōnin</a>.
+        </p>
 
+        <h2>Writing</h2>
+        <ul>
+            <li>
+                <a href="https://posit.co/blog/ml-posit-connect-airflow/">Machine learning development with Posit Connect
+                    and Airflow</a>
+                <small>(<time datetime="2024-08-01">Aug&nbsp;1,&nbsp;2024</time>)</small>
+            </li>
+        </ul>
+
+        <h2>Videos</h2>
+        <ul>
+            <li>
+                <a href="https://youtu.be/qO4WI-doAHY">Introduction to Apache Spark</a>
+                <small>(<time datetime="2019-05-08">May&nbsp;8,&nbsp;2019</time>)</small>
+            </li>
+            <li>
+                <a href="https://youtu.be/M_e2owqssfI">How to Create a Text Mining Algorithm with Python</a>
+                <small>(<time datetime="2015-07-20">Jul&nbsp;20,&nbsp;2015</time>)</small>
+            </li>
+        </ul>
+    </main>
 </body>
 
 </html>
