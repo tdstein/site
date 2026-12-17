@@ -667,10 +667,7 @@
     </footer>
 
     <script>
-        function createKnot(knot) {
-            // SVG paint order controls depth. The step numbers follow the continuous loop.
-            const motion = matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)");
-
+        function createKnot(knot, hoverMotion) {
             // Project a vector onto the plane perpendicular to a unit axis and normalize it.
             function perpendicular(v, axis) {
                 const along = v.x * axis.x + v.y * axis.y + v.z * axis.z;
@@ -734,6 +731,7 @@
                 disc.setAttribute("ry", ry);
             }
 
+            // SVG paint order controls depth. The step numbers follow the continuous loop.
             const lower = knot.querySelector("#lower");
             const upper = knot.querySelector("#upper");
             lower.replaceChildren();
@@ -906,13 +904,13 @@
             }
 
             knot.addEventListener("pointermove", event => {
-                if (firstDisc === null && motion.matches && event.pointerType !== "touch") {
+                if (firstDisc === null && hoverMotion.matches && event.pointerType !== "touch") {
                     const step = event.target.dataset.step;
                     swell(step === undefined ? null : Number(step));
                 }
             });
             knot.addEventListener("pointerleave", () => swell(null));
-            motion.addEventListener("change", () => {
+            hoverMotion.addEventListener("change", () => {
                 swell(null);
                 waving = false;
                 ribs.forEach((rib, i) => {
@@ -1291,9 +1289,10 @@
 
         function createAnimation(knot) {
             const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+            const hoverMotion = matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)");
             const escapeButton = knot.closest("button");
             const dog = knot.querySelector("#corgi");
-            const path = createKnot(knot);
+            const path = createKnot(knot, hoverMotion);
             const eyes = createEyes(knot, dog, reducedMotion);
             const corgi = createCorgi(dog, path, eyes, escapeButton, reducedMotion);
             let frame;
