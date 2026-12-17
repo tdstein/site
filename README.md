@@ -6,6 +6,10 @@ This is my personal website. It's simple and fast.
 
 [GitHub Pages](https://pages.github.com/) automatically publishes commits to the `main` branch.
 
+The [Pages workflow](.github/workflows/pages.yml) publishes only `index.html` and `CNAME`. Add any future local assets to the staging step.
+
+To switch from branch publishing, first merge the workflow into `main`. In **Settings → Pages**, set **Source** to **GitHub Actions**. Then run **Deploy to GitHub Pages** from the **Actions** tab on `main` or wait for the next push.
+
 ## Built With
 
 * [HTML5](https://whatwg.org/) - HTML
