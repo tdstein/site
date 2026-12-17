@@ -150,7 +150,11 @@
             top: 50%;
             transform: translateY(-50%);
             width: 45%;
+            padding: 0;
+            border: 0;
+            background: transparent;
             color: var(--lime);
+            cursor: pointer;
         }
 
         .knot svg {
@@ -393,7 +397,7 @@
             <div class="label">Software engineer / Data scientist</div>
             <h1>Taylor<br> Steinberg</h1>
             <p>I build tools for people who work with data. You might know me from Posit.</p>
-            <a class="knot" href="#work" aria-label="Explore my work">
+            <button class="knot" type="button" aria-label="Let the corgi escape" aria-keyshortcuts="Escape">
                 <svg viewBox="-265 -250 530 500" aria-hidden="true" fill="currentColor">
                     <defs>
                         <path id="lid" d="M-32 0Q0 -39 32 0Q0 39 -32 0Z"/>
@@ -670,7 +674,7 @@
                     </g>
                     <g id="near" pointer-events="none" stroke="var(--blue)" stroke-width="3" paint-order="stroke"></g>
                 </svg>
-            </a>
+            </button>
         </div>
     </header>
 
@@ -885,8 +889,14 @@
         let removed = 0;
         let firstDisc = 0;
 
+        const escapeButton = knot.closest("button");
+        escapeButton.addEventListener("click", startEscape);
         window.addEventListener("keydown", event => {
-            if (event.key !== "Escape" || escapeStart !== null) return;
+            if (event.key === "Escape") startEscape();
+        });
+
+        function startEscape() {
+            if (escapeStart !== null) return;
             escapeStart = performance.now();
             swell(null);
 
@@ -895,7 +905,7 @@
             const rib = document.elementFromPoint(e, f);
             firstDisc = Number(rib?.dataset.step ?? 0);
             if (reducedMotion.matches) finishEscape();
-        });
+        }
 
         function run(elapsed) {
             // Reach the original pace after four seconds and keep accelerating.
@@ -934,7 +944,6 @@
             });
         }
 
-        const link = knot.closest("a");
         let stage;
         let launch;
         let launchTime;
@@ -943,7 +952,7 @@
         const sleeper = bed.querySelector("svg");
 
         function finishEscape() {
-            link.style.visibility = "hidden";
+            escapeButton.style.visibility = "hidden";
             bed.classList.add("ready", "asleep");
             sleeper.style.removeProperty("opacity");
             stage?.remove();
@@ -995,7 +1004,7 @@
                 stage.classList.add("runway");
                 document.body.append(stage);
                 stage.append(dog);
-                link.style.visibility = "hidden";
+                escapeButton.style.visibility = "hidden";
                 launchTime = elapsed;
             }
 
