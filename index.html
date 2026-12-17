@@ -31,7 +31,7 @@
             color: white;
         }
 
-        nav, .hero, .numbers, section, footer {
+        nav, .hero, section, footer {
             width: min(88%, 1200px);
             margin: auto;
         }
@@ -51,11 +51,20 @@
 
         nav strong {
             margin-right: auto;
-            font: bold 2rem/1 Arial, sans-serif;
+            font: bold 2em/1 Arial, sans-serif;
             letter-spacing: -0.1em;
         }
 
-        nav strong span, header a:hover {
+        nav strong::after {
+            content: "";
+            display: inline-block;
+            width: 0.45em;
+            height: 0.12em;
+            margin-left: 0.14em;
+            background: var(--lime);
+        }
+
+        header a:hover {
             color: var(--lime);
         }
 
@@ -96,7 +105,7 @@
             color: var(--lime);
         }
 
-        .label, dt, small, footer {
+        .label, small, footer {
             font: bold 0.8rem/1.5 ui-monospace, monospace;
             text-transform: uppercase;
             letter-spacing: 0.06em;
@@ -106,7 +115,7 @@
             color: var(--lime);
         }
 
-        h1, h2, dd {
+        h1, h2 {
             letter-spacing: -0.08em;
             line-height: 0.88;
             margin: 0;
@@ -125,37 +134,13 @@
             letter-spacing: -0.025em;
         }
 
-        .numbers {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            padding: 3rem 0;
-        }
-
-        .numbers div {
-            display: flex;
-            flex-direction: column-reverse;
-            justify-content: flex-end;
-        }
-
-        .numbers div + div {
-            padding-left: 4vw;
-            border-left: 1px solid #b7b7bd;
-        }
-
-        dd {
-            color: var(--blue);
-            font-size: min(6vw, 5.5rem);
-            font-weight: bold;
-        }
-
-        dt {
-            margin-top: 1rem;
-        }
-
         section {
             display: grid;
             grid-template-columns: 1fr 2fr;
             padding: 4rem 0;
+        }
+
+        section + section {
             border-top: 2px solid;
         }
 
@@ -245,20 +230,6 @@
                 margin: 1rem auto 0;
             }
 
-            .numbers {
-                padding: 2rem 0;
-            }
-
-            dd {
-                font-size: 7.5vw;
-            }
-
-            dt {
-                font-size: 0.65rem;
-                letter-spacing: 0;
-                margin: 0.5rem 0.4rem 0 0;
-            }
-
             section {
                 display: block;
                 padding: 2.5rem 0;
@@ -284,7 +255,7 @@
 
     <header id="top">
         <nav>
-            <strong>TS<span>✳</span></strong>
+            <strong>TS</strong>
             <a href="#work">Work</a>
             <a href="#writing">Writing</a>
             <a href="#videos">Videos</a>
@@ -315,7 +286,7 @@
         <div class="hero">
             <div class="label">Software engineer / Data scientist</div>
             <h1>Taylor<br> Steinberg</h1>
-            <p>I build tools for people who work with data. You might know me from the Posit SDK.</p>
+            <p>I build tools for people who work with data. You might know me from Posit.</p>
             <svg viewBox="-265 -250 530 500" aria-hidden="true" fill="currentColor">
                 <defs>
                     <path id="spark" d="M0 -28 Q2 -2 25 0 Q2 2 0 28 Q-2 2 -25 0 Q-2 -2 0 -28"/>
@@ -510,58 +481,65 @@
     </header>
 
     <main>
-        <dl class="numbers">
-            <div>
-                <dt>Posit SDK downloads</dt>
-                <dd>317K+</dd>
-            </div>
-            <div>
-                <dt>Open-source projects at Posit</dt>
-                <dd>19</dd>
-            </div>
-            <div>
-                <dt>PRs merged in 2026</dt>
-                <dd>348</dd>
-            </div>
-        </dl>
-
         <section id="work">
             <h2>Work</h2>
             <div>
-                <h3>From Python to production</h3>
+                <h3>Tools for Data Science</h3>
                 <p>
-                    I spent four years at <a href="https://www.posit.co">Posit</a> working on a question
-                    every data scientist eventually runs into. My code works on my laptop. How do I get
-                    it into somebody else’s hands?
+                    Publish a data science artifact and you inherit a few interesting problems.
+                    How do you execute arbitrary code securely? How do you preserve the identity
+                    and permissions of the person running it? How do you scale execution across
+                    thousands of users? And when something inevitably breaks, how do you know why?
                 </p>
                 <p>
-                    I created the Posit SDK for Python, which teams at Netflix adopted. I contributed to
-                    18 other open-source projects, including the Posit CLI and Positron. On the Connect
-                    server, I worked on how applications run, who can access them, and how to tell when
-                    something goes wrong.
-                </p>
-                <h3>Putting coding agents to work</h3>
-                <p>
-                    I started using AI in early 2025. By December, agent harnesses were my daily driver.
-                    I automated code reviews for the Connect team and built a system that assigned issues
-                    from our backlog to coding agents for implementation and human review.
+                    Those questions kept me busy for four years at <a href="https://www.posit.co">Posit</a>,
+                    where I worked on the infrastructure that powers Posit Connect, from application
+                    execution and security to observability.
                 </p>
                 <p>
-                    In 2026, I landed 348 pull requests, up from 121 the year before.
-                    That count leaves out another 265 written by agents.
+                    I created the Posit SDK so others could automate Connect using Python.
+                    By the time I left, the SDK had passed 317,000 downloads and teams at Netflix
+                    had adopted it. My work at Posit also took me into 18 other open-source projects,
+                    including the Posit CLI and Positron.
                 </p>
-                <h3>Where it started</h3>
+
+                <h3>Agentic Engineering</h3>
                 <p>
-                    Before Posit, I helped build the machine learning and data platform for cancer care at
-                    <a href="https://www.crunchbase.com/organization/projectronin">Rōnin</a>.
-                    At <a href="https://www.crunchbase.com/organization/lifeomic">LifeOmic</a>,
-                    I built search, analytics, auditing, and archival services for clinical data on the
-                    Precision Health Cloud.
-                    I was a founding member of the data science team at <a href="https://www.premierinc.com">Premier</a>,
-                    where I developed prediction systems for value-based care. I later founded Service Line Analytics.
-                    I built the pipeline that linked cost and quality data across disparate sources and the
-                    causal inference system that estimated treatment effects from retrospective data.
-                    I began my career as an intern at
+                    In early 2025, I started experimenting with AI. By October, agent harnesses were
+                    my daily driver. On the Connect team, that experiment grew to cover both sides
+                    of a pull request.
+                </p>
+                <p>
+                    Agents reviewed our code, and we reviewed theirs. I built the system that
+                    assigned issues from our backlog to agents, coordinated their work, and
+                    handed the changes back to us for review before merging.
+                </p>
+                <p>
+                    In 2026, nearly 350 of my pull requests made it into releases, almost triple
+                    the year before. The agents wrote another 265.
+                </p>
+
+                <h3>There and Back Again</h3>
+                <p>
+                    Before building tools for data scientists, I was one. My last stop in health care
+                    was <a href="https://www.crunchbase.com/organization/projectronin">Rōnin</a>, where
+                    I helped build a data and machine learning platform for cancer care. Earlier, at
+                    <a href="https://www.crunchbase.com/organization/lifeomic">LifeOmic</a>, my work
+                    covered search, analytics, auditing, and archiving for clinical data.
+                </p>
+                <p>
+                    As a founding member of the data science team at
+                    <a href="https://www.premierinc.com">Premier</a>, I built predictive models for
+                    value-based care. Predicting a patient’s outcome was one problem. Figuring out
+                    how much the treatment itself changed that outcome was another.
+                </p>
+                <p>
+                    That second problem was at the heart of Service Line Analytics, a product I founded
+                    at Premier. My work there involved linking cost and quality records from different
+                    sources and building a causal inference system to estimate treatment effects.
+                </p>
+                <p>
+                    It all started with an internship at
                     <a href="https://www.crunchbase.com/organization/rigor">Rigor</a>.
                 </p>
             </div>
