@@ -61,8 +61,8 @@
             letter-spacing: -0.1em;
         }
 
-        nav strong::after {
-            content: "";
+        .bed {
+            position: relative;
             display: inline-block;
             width: 0.45em;
             height: 0.12em;
@@ -70,11 +70,53 @@
             background: var(--lime);
         }
 
+        .bed.ready {
+            width: 1.35em;
+        }
+
+        .bed svg {
+            display: none;
+            position: absolute;
+            bottom: 100%;
+            width: 100%;
+            color: var(--lime);
+        }
+
+        .bed.asleep svg {
+            display: block;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .bed {
+                transition: width 400ms ease-out;
+            }
+
+            .asleep .sleepy-head {
+                animation: tuck 550ms ease-out;
+            }
+
+            .asleep .curled-tail {
+                animation: curl 650ms ease-out;
+            }
+        }
+
+        @keyframes tuck {
+            from {
+                transform: translate(-3px, -10px) rotate(-15deg);
+            }
+        }
+
+        @keyframes curl {
+            from {
+                transform: translate(6px, -4px) rotate(8deg);
+            }
+        }
+
         header a:hover {
             color: var(--lime);
         }
 
-        nav svg {
+        nav a svg {
             display: block;
             filter: invert(1);
         }
@@ -115,6 +157,15 @@
             overflow: visible;
             display: block;
             width: 100%;
+        }
+
+        .runway {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            color: var(--lime);
         }
 
         .hero .knot:focus-visible {
@@ -239,7 +290,7 @@
                 gap: 0.95em;
             }
 
-            nav svg {
+            nav a svg {
                 width: 20px;
             }
 
@@ -281,6 +332,16 @@
                 text-align: left;
             }
         }
+
+        @media (max-width: 360px) {
+            nav {
+                gap: 0.55em;
+            }
+
+            .bed.ready {
+                width: 1.1em;
+            }
+        }
     </style>
 </head>
 
@@ -288,7 +349,19 @@
 
     <header id="top">
         <nav>
-            <strong>TS</strong>
+            <strong>TS<span class="bed" aria-hidden="true">
+                <svg viewBox="0 0 80 56" fill="currentColor" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round">
+                    <path d="M14 40C14 10 55 3 69 20Q85 41 68 51Q54 58 20 53Z"/>
+                    <path fill="var(--blue)" d="M36 27Q46 11 62 22Q71 27 68 38Q53 29 36 38Z"/>
+                    <g class="sleepy-head">
+                        <path d="M8 39L11 28Q4 5 11 8L23 19L31 20Q49 4 47 14L42 33Q47 52 26 52L12 51Q1 49 3 41Z"/>
+                        <path d="M31 27L43 15L38 31L31 34Z" fill="var(--blue)" stroke="none"/>
+                        <path d="M17 35Q21 40 26 35" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="7" cy="42" rx="4" ry="2.5" fill="var(--blue)"/>
+                    </g>
+                    <path class="curled-tail" d="M74 32Q80 57 44 54Q26 54 19 47Q23 40 33 43Q60 26 65 40" />
+                </svg>
+            </span></strong>
             <a href="#work">Work</a>
             <a href="#writing">Writing</a>
             <a href="#videos">Videos</a>
@@ -807,6 +880,22 @@
         const paws = ["hind", "back-hind", "front", "back-front"].map(id => dog.querySelector("#" + id));
         const bridge = knot.querySelector("#bridge");
         let behind = false;
+        let strideDistance = 0;
+        let escapeStart = null;
+        let removed = 0;
+        let firstDisc = 0;
+
+        window.addEventListener("keydown", event => {
+            if (event.key !== "Escape" || escapeStart !== null) return;
+            escapeStart = performance.now();
+            swell(null);
+
+            // Start unravelling at the visible rib over the frozen corgi.
+            const {e, f} = dog.getScreenCTM();
+            const rib = document.elementFromPoint(e, f);
+            firstDisc = Number(rib?.dataset.step ?? 0);
+            if (reducedMotion.matches) finishEscape();
+        });
 
         function run(elapsed) {
             // Reach the original pace after four seconds and keep accelerating.
@@ -827,7 +916,12 @@
                 behind = crossing;
             }
 
-            const phase = (traveled % 50) * 2 * Math.PI / 50;
+            strideDistance = traveled % 50;
+            animateStride(strideDistance);
+        }
+
+        function animateStride(distance) {
+            const phase = distance * 2 * Math.PI / 50;
             const bounce = Math.cos(phase * 2);
             stride.setAttribute("transform", `translate(0 ${3 - 1.6 * bounce}) rotate(${3 * Math.sin(phase)})`);
             head.setAttribute("transform", `rotate(${4 * bounce} 16 -5)`);
@@ -838,6 +932,85 @@
                 const hip = i < 2 ? -20 : 16;
                 paw.setAttribute("transform", `translate(0 ${-lift}) rotate(${38 * Math.cos(swing)} ${hip} 4)`);
             });
+        }
+
+        const link = knot.closest("a");
+        let stage;
+        let launch;
+        let launchTime;
+        let returnTime;
+        const bed = document.querySelector(".bed");
+        const sleeper = bed.querySelector("svg");
+
+        function finishEscape() {
+            link.style.visibility = "hidden";
+            bed.classList.add("ready", "asleep");
+            sleeper.style.removeProperty("opacity");
+            stage?.remove();
+            cancelAnimationFrame(frame);
+        }
+
+        function runHome(elapsed) {
+            if (elapsed < returnTime) return;
+            const target = bed.getBoundingClientRect();
+            const scale = target.width / sleeper.viewBox.baseVal.width;
+            const from = innerWidth + 45 * scale;
+            const to = target.left + target.width / 2;
+            const duration = Math.max(1400, (from - to) * 2.5);
+            const progress = Math.min(1, (elapsed - returnTime) / duration);
+            const x = from + (to - from) * progress;
+
+            // Keep the paws on the underscore's baseline for the entire run.
+            const y = target.top - 27 * scale;
+            dog.setAttribute("transform", `translate(${x} ${y}) scale(${-scale} ${scale})`);
+            animateStride((progress - 1) * duration * 0.21 - 12.5);
+
+            // Settle into the sleeping pose without moving or resizing the runner.
+            if (progress === 1) {
+                const settle = Math.min(1, (elapsed - returnTime - duration) / 220);
+                bed.classList.add("asleep");
+                sleeper.style.opacity = settle;
+                dog.style.opacity = 1 - settle;
+                if (settle === 1) finishEscape();
+            }
+        }
+
+        function escapeKnot(elapsed) {
+            if (returnTime !== undefined) return runHome(elapsed);
+            const unwind = elapsed - 350;
+            const interval = 24;
+            while (removed < discs.length && unwind >= removed * interval) {
+                discs[(firstDisc + removed) % discs.length].style.display = "none";
+                removed++;
+            }
+            const remaining = discs.length * interval - unwind;
+            near.style.opacity = far.style.opacity = Math.max(0, Math.min(1, remaining / 650));
+            if (remaining > -300) return;
+
+            if (!stage) {
+                // Preserve the exact screen pose while moving out of the masked tube.
+                launch = DOMMatrix.fromMatrix(dog.getScreenCTM());
+                stage = document.createElementNS(knot.namespaceURI, "svg");
+                stage.setAttribute("aria-hidden", "true");
+                stage.classList.add("runway");
+                document.body.append(stage);
+                stage.append(dog);
+                link.style.visibility = "hidden";
+                launchTime = elapsed;
+            }
+
+            // Accelerate along the dog's local X axis, even when upside down.
+            const seconds = (elapsed - launchTime) / 1000;
+            const distance = 120 * seconds + 130 * seconds * seconds;
+            const pose = launch.translate(distance, 0);
+            dog.setAttribute("transform", pose.toString());
+            animateStride(strideDistance + 190 * seconds);
+            const margin = 60 * Math.hypot(pose.a, pose.b);
+            if (pose.e < -margin || pose.e > innerWidth + margin ||
+                pose.f < -margin || pose.f > innerHeight + margin) {
+                returnTime = elapsed + 1000;
+                bed.classList.add("ready");
+            }
         }
 
         function orbit(time) {
@@ -852,13 +1025,16 @@
                 position.setTranslate(x * cos - y * sin * projection, y * cos + x * sin * projection);
                 body.firstElementChild.setAttribute("transform", `scale(${1 + 0.25 * z})`);
             }
-            run(time - start);
             look(time - start);
+            if (escapeStart === null) run(time - start);
+            else escapeKnot(time - escapeStart);
+            if (stage && !stage.isConnected) return;
             if (!reducedMotion.matches) frame = requestAnimationFrame(orbit);
         }
 
         function updateOrbit() {
             cancelAnimationFrame(frame);
+            if (escapeStart !== null) return finishEscape();
             eyes[0].blinkAt = 2000 + Math.random() * 900;
             eyes[1].blinkAt = 3700 + Math.random() * 1100;
             start = performance.now();
@@ -916,7 +1092,7 @@
         }
 
         knot.addEventListener("pointermove", event => {
-            if (motion.matches && event.pointerType !== "touch") {
+            if (escapeStart === null && motion.matches && event.pointerType !== "touch") {
                 const step = event.target.dataset.step;
                 swell(step === undefined ? null : Number(step));
             }
