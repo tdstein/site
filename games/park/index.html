@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Corgi Park</title>
+<style>
+:root { --blue:#2334ec; --lime:#d1ff45; --paper:#faf9f1 }
+* { box-sizing:border-box }
+body { margin:0; background:var(--blue); color:white; font:bold 16px Arial,sans-serif; user-select:none; touch-action:none }
+canvas { display:block; width:100%; height:100dvh }
+header, footer { position:absolute; left:5%; width:90%; display:flex; align-items:center; gap:24px }
+header { top:0; height:clamp(60px,10vh,94px); border-bottom:1px solid #ffffff66 }
+h1 { margin:0 auto 0 0; font-size:clamp(24px,3vw,42px); letter-spacing:-.075em }
+h1:after { content:""; display:inline-block; background:var(--lime); width:.46em; height:.12em; margin-left:.13em }
+#score { font-variant-numeric:tabular-nums }
+#score b { color:var(--lime) }
+button { color:inherit; background:none; padding:0; border:none; font:inherit; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; touch-action:none }
+button:hover,button:focus-visible { color:var(--lime) }
+footer { bottom:0; height:12dvh; justify-content:center }
+kbd { display:grid; place-items:center; min-width:38px; height:36px; padding:0 10px; border:1.5px solid currentColor; border-radius:7px; font:inherit }
+button.active kbd { color:var(--blue); background:var(--lime) }
+#action { color:var(--blue); background:var(--lime); padding:13px 24px; border-radius:30px; min-width:164px }
+#action:hover { background:white }
+#message { position:absolute; top:16%; width:100%; text-align:center; font-size:clamp(20px,3vw,40px); letter-spacing:-.05em; text-shadow:0 2px 4px var(--blue); pointer-events:none }
+@media(max-width:600px) {
+    header,footer { gap:12px; font-size:14px }
+    .label { display:none }
+    #message { left:5%; width:64%; text-align:left; font-size:clamp(16px,4.7vw,22px) }
+    kbd { min-width:46px; height:42px }
+    #action { min-width:0; padding:6px 14px }
+    #action kbd { display:none }
+    #action[data-state="running"] { border:1.5px solid white; border-radius:7px; height:42px }
+}
+@media(max-height:500px) {
+    header { height:44px }
+    footer { height:15dvh }
+    #action { padding:8px 16px }
+    kbd { height:30px }
+}
+[hidden] { display:none }
+#target { position:absolute; top:max(13vh,70px); left:5%; font-size:clamp(17px,2vw,25px); letter-spacing:-.04em; color:var(--lime); pointer-events:none }
+#credit { position:absolute; bottom:2%; width:100%; text-align:center; font-size:13px }
+#credit a { color:inherit }
+@media(max-width:650px) {
+    #message { top:max(18vh,100px); font-size:16px }
+    #score { font-size:0 }
+    #score b, #score span { font-size:14px }
+    #credit { font-size:11px }
+}
+@media(max-height:500px) {
+    #target { top:50px }
+    #message { top:25% }
+}
+</style>
+</head>
+<body>
+<canvas aria-label="Corgi agility course. Press Space to start and jump. Turn with the left and right arrows. Follow the numbered course in order. M opens the map. Jump bars and hoops, traverse ramps and tunnels, and alternate sides at the poles."></canvas>
+<header>
+    <h1>Corgi Park</h1>
+    <button id="mapButton" title="Course map (M)">Map</button>
+    <span id="score"></span>
+    <button id="reset" aria-label="Restart" title="Restart (R)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>
+    </button>
+</header>
+<div id="message" role="status"></div>
+<div id="target"></div>
+<div id="credit" hidden>Adapted from <a href="https://commons.wikimedia.org/wiki/File:AgilityCoursemapForPhotosInArticle.gif" target="_blank" rel="noopener">Elf &amp; Red Act’s map</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a></div>
+<footer id="controls">
+    <button id="left" aria-label="Turn left"><kbd>←</kbd></button>
+    <button id="right" aria-label="Turn right"><kbd>→</kbd></button>
+    <span class="label">Turn</span>
+    <button id="action"></button>
+</footer>
+<script src="corgi.js"></script>
+<script src="layout.js"></script>
+<script src="course.js"></script>
+<script src="park.js"></script>
+</body>
+</html>
