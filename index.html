@@ -74,16 +74,22 @@
             width: 1.35em;
         }
 
-        .bed svg {
+        .bed a {
             display: none;
             position: absolute;
             bottom: 100%;
+            left: 0;
             width: 100%;
             color: var(--lime);
         }
 
-        .bed.asleep svg {
+        .bed.asleep a, .bed svg {
             display: block;
+        }
+
+        .bed a:focus-visible {
+            outline: 2px solid white;
+            outline-offset: 3px;
         }
 
         @media (prefers-reduced-motion: no-preference) {
@@ -116,12 +122,12 @@
             color: var(--lime);
         }
 
-        nav a svg {
+        nav > a svg {
             display: block;
             filter: invert(1);
         }
 
-        nav a:hover svg {
+        nav > a:hover svg {
             transform: translateY(-3px);
         }
 
@@ -289,7 +295,7 @@
                 gap: 0.95em;
             }
 
-            nav a svg {
+            nav > a svg {
                 width: 20px;
             }
 
@@ -348,18 +354,20 @@
 
     <header id="top">
         <nav>
-            <strong>TS<span class="bed" aria-hidden="true">
-                <svg viewBox="0 0 80 56" fill="currentColor" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round">
-                    <path d="M14 40C14 10 55 3 69 20Q85 41 68 51Q54 58 20 53Z"/>
-                    <path fill="var(--blue)" d="M36 27Q46 11 62 22Q71 27 68 38Q53 29 36 38Z"/>
-                    <g class="sleepy-head">
-                        <path d="M8 39L11 28Q4 5 11 8L23 19L31 20Q49 4 47 14L42 33Q47 52 26 52L12 51Q1 49 3 41Z"/>
-                        <path d="M31 27L43 15L38 31L31 34Z" fill="var(--blue)" stroke="none"/>
-                        <path d="M17 35Q21 40 26 35" fill="none" stroke-linecap="round"/>
-                        <ellipse cx="7" cy="42" rx="4" ry="2.5" fill="var(--blue)"/>
-                    </g>
-                    <path class="curled-tail" d="M74 32Q80 57 44 54Q26 54 19 47Q23 40 33 43Q60 26 65 40" />
-                </svg>
+            <strong>TS<span class="bed" inert>
+                <a aria-label="Play Corgi Park">
+                    <svg aria-hidden="true" width="100%" viewBox="0 0 80 56" fill="currentColor" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round">
+                        <path d="M14 40C14 10 55 3 69 20Q85 41 68 51Q54 58 20 53Z"/>
+                        <path fill="var(--blue)" d="M36 27Q46 11 62 22Q71 27 68 38Q53 29 36 38Z"/>
+                        <g class="sleepy-head">
+                            <path d="M8 39L11 28Q4 5 11 8L23 19L31 20Q49 4 47 14L42 33Q47 52 26 52L12 51Q1 49 3 41Z"/>
+                            <path d="M31 27L43 15L38 31L31 34Z" fill="var(--blue)" stroke="none"/>
+                            <path d="M17 35Q21 40 26 35" fill="none" stroke-linecap="round"/>
+                            <ellipse cx="7" cy="42" rx="4" ry="2.5" fill="var(--blue)"/>
+                        </g>
+                        <path class="curled-tail" d="M74 32Q80 57 44 54Q26 54 19 47Q23 40 33 43Q60 26 65 40" />
+                    </svg>
+                </a>
             </span></strong>
             <a href="#work">Work</a>
             <a href="#writing">Writing</a>
@@ -1175,7 +1183,8 @@
             let stage;
             let launch;
             const bed = document.querySelector(".bed");
-            const sleeper = bed.querySelector("svg");
+            const park = bed.querySelector("a");
+            const sleeper = park.querySelector("svg");
 
             function escape() {
                 if (phase !== "running") return;
@@ -1265,6 +1274,8 @@
                 bed.classList.add("ready", "asleep");
                 sleeper.style.removeProperty("opacity");
                 stage?.remove();
+                park.href = "/games/park/";
+                bed.inert = false;
             }
 
             function reset(time) {
