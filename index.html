@@ -704,23 +704,45 @@
         let frame;
         let start;
 
-        let cursor = null;
+        let pointer = null;
+        let pointerUntil = 0;
+        let pointerWeight = 0;
+        let lastLook = 0;
 
         window.addEventListener("pointermove", event => {
-            if (event.pointerType !== "touch") cursor = new DOMPoint(event.clientX, event.clientY);
+            if (event.pointerType === "touch" || reducedMotion.matches) return;
+            if (pointer?.x === event.clientX && pointer.y === event.clientY) return;
+            pointer = new DOMPoint(event.clientX, event.clientY);
+            pointerUntil = performance.now() + 500;
         });
-        document.documentElement.addEventListener("pointerleave", () => cursor = null);
 
-        function look(elapsed) {
+        function pupilOffset(target, inverse) {
+            const {x, y} = target.matrixTransform(inverse);
+            const distance = Math.hypot(x / 14, y / 9, 2.5);
+            return {x: x / distance, y: y / distance};
+        }
+
+        function look(time) {
+            const elapsed = time - start;
+            const delta = Math.max(0, time - lastLook);
+            lastLook = time;
+            // Pick up pointer motion quickly, then ease back to the moving dog.
+            pointerWeight = time <= pointerUntil
+                ? Math.min(1, pointerWeight + delta / 90)
+                : Math.max(0, pointerWeight - Math.min(delta, time - pointerUntil) / 240);
+            const blend = pointerWeight ** 2 * (3 - 2 * pointerWeight);
+            const target = new DOMPoint().matrixTransform(dog.getScreenCTM());
             for (const eye of eyes) {
                 const {pupil, lid, opening} = eye;
-                if (cursor && !reducedMotion.matches) {
-                    const {x, y} = cursor.matrixTransform(pupil.parentNode.getScreenCTM().inverse());
-                    const distance = Math.max(32, Math.hypot(x, y));
-                    pupil.setAttribute("transform", `translate(${14 * x / distance} ${9 * y / distance})`);
-                } else {
-                    pupil.removeAttribute("transform");
+                // Blend within each eye so even a distant pointer gives a smooth return.
+                const inverse = pupil.parentNode.getScreenCTM().inverse();
+                let {x, y} = pupilOffset(target, inverse);
+                if (blend > 0) {
+                    const aim = pupilOffset(pointer, inverse);
+                    x += (aim.x - x) * blend;
+                    y += (aim.y - y) * blend;
                 }
+                pupil.setAttribute("transform", `translate(${x} ${y})`);
 
                 // Move each lid and its clipping path together, leaving the pupil round.
                 const blink = elapsed - eye.blinkAt;
@@ -1161,10 +1183,10 @@
                 if (body !== next) layer.insertBefore(body, next);
                 previous = body;
             }
-            look(time - start);
             updateWave(time);
             if (escapeStart === null) run(time - start);
             else escapeKnot(time - escapeStart);
+            if (!stage) look(time);
             if (stage && !stage.isConnected) return;
             if (!reducedMotion.matches) frame = requestAnimationFrame(orbit);
         }
@@ -1176,6 +1198,10 @@
                 eye.blinkAt = 2000 + 1500 * i + Math.random() * 900;
             });
             start = performance.now();
+            lastLook = start;
+            pointer = null;
+            pointerUntil = 0;
+            pointerWeight = 0;
             orbit(start);
         }
         reducedMotion.addEventListener("change", updateOrbit);
