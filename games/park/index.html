@@ -1,81 +1,353 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Corgi Park</title>
-<style>
-:root { --blue:#2334ec; --lime:#d1ff45; --paper:#faf9f1 }
-* { box-sizing:border-box }
-body { margin:0; background:var(--blue); color:white; font:bold 16px Arial,sans-serif; user-select:none; touch-action:none }
-canvas { display:block; width:100%; height:100dvh }
-header, footer { position:absolute; left:5%; width:90%; display:flex; align-items:center; gap:24px }
-header { top:0; height:clamp(60px,10vh,94px); border-bottom:1px solid #ffffff66 }
-h1 { margin:0 auto 0 0; font-size:clamp(24px,3vw,42px); letter-spacing:-.075em }
-h1:after { content:""; display:inline-block; background:var(--lime); width:.46em; height:.12em; margin-left:.13em }
-#score { font-variant-numeric:tabular-nums }
-#score b { color:var(--lime) }
-button { color:inherit; background:none; padding:0; border:none; font:inherit; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; touch-action:none }
-button:hover,button:focus-visible { color:var(--lime) }
-footer { bottom:0; height:12dvh; justify-content:center }
-kbd { display:grid; place-items:center; min-width:38px; height:36px; padding:0 10px; border:1.5px solid currentColor; border-radius:7px; font:inherit }
-button.active kbd { color:var(--blue); background:var(--lime) }
-#action { color:var(--blue); background:var(--lime); padding:13px 24px; border-radius:30px; min-width:164px }
-#action:hover { background:white }
-#message { position:absolute; top:16%; width:100%; text-align:center; font-size:clamp(20px,3vw,40px); letter-spacing:-.05em; text-shadow:0 2px 4px var(--blue); pointer-events:none }
-@media(max-width:600px) {
-    header,footer { gap:12px; font-size:14px }
-    .label { display:none }
-    #message { left:5%; width:64%; text-align:left; font-size:clamp(16px,4.7vw,22px) }
-    kbd { min-width:46px; height:42px }
-    #action { min-width:0; padding:6px 14px }
-    #action kbd { display:none }
-    #action[data-state="running"] { border:1.5px solid white; border-radius:7px; height:42px }
-}
-@media(max-height:500px) {
-    header { height:44px }
-    footer { height:15dvh }
-    #action { padding:8px 16px }
-    kbd { height:30px }
-}
-[hidden] { display:none }
-#target { position:absolute; top:max(13vh,70px); left:5%; font-size:clamp(17px,2vw,25px); letter-spacing:-.04em; color:var(--lime); pointer-events:none }
-#credit { position:absolute; bottom:2%; width:100%; text-align:center; font-size:13px }
-#credit a { color:inherit }
-@media(max-width:650px) {
-    #message { top:max(18vh,100px); font-size:16px }
-    #score { font-size:0 }
-    #score b, #score span { font-size:14px }
-    #credit { font-size:11px }
-}
-@media(max-height:500px) {
-    #target { top:50px }
-    #message { top:25% }
-}
-</style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Corgi Park</title>
+    <style>
+        :root {
+            --blue: #2334ec;
+            --lime: #d1ff45;
+            --paper: #faf9f1;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--blue);
+            color: white;
+            font: bold 16px Arial, sans-serif;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100dvh;
+        }
+
+        header, footer {
+            position: absolute;
+            left: 5%;
+            width: 90%;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        header {
+            top: 0;
+            height: clamp(60px, 10vh, 94px);
+            border-bottom: 1px solid #ffffff66;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        h1 {
+            margin: 0 auto 0 0;
+            font-size: clamp(24px, 3vw, 42px);
+            letter-spacing: -.075em;
+        }
+
+        h1::after {
+            content: "";
+            display: inline-block;
+            background: var(--lime);
+            width: .46em;
+            height: .12em;
+            margin-left: .13em;
+        }
+
+        header b, kbd, .ahead {
+            color: var(--lime);
+        }
+
+        #times {
+            display: flex;
+            gap: inherit;
+            padding-left: 24px;
+            border-left: 1px solid #ffffff66;
+        }
+
+        #courseInfo {
+            position: absolute;
+            top: max(13vh, 70px);
+            left: 5%;
+            width: 90%;
+            text-shadow: 0 2px 4px var(--blue);
+        }
+
+        #target {
+            font-size: clamp(17px, 2vw, 25px);
+            letter-spacing: -.04em;
+            color: var(--lime);
+        }
+
+        #split {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px 12px;
+            margin-top: 6px;
+            font-size: clamp(13px, 1.1vw, 16px);
+            font-variant-numeric: tabular-nums;
+        }
+
+        #message {
+            position: absolute;
+            top: 3vh;
+            width: 100%;
+            text-align: center;
+            font-size: clamp(20px, 3vw, 40px);
+            letter-spacing: -.05em;
+        }
+
+        footer {
+            --key: clamp(21px, 4dvh, 36px);
+            --gap: clamp(3px, .5dvh, 5px);
+            bottom: 0;
+            height: 16dvh;
+            justify-content: center;
+            gap: clamp(36px, 7vw, 100px);
+            border-top: 1px solid #ffffff66;
+            background: color-mix(in srgb, var(--blue) 85%, transparent);
+            font-size: clamp(12px, 1.8dvh, 16px);
+            line-height: 1;
+            pointer-events: none;
+        }
+
+        footer div {
+            display: grid;
+            gap: var(--gap);
+        }
+
+        footer div > span {
+            display: flex;
+            align-items: center;
+            gap: .55em;
+            white-space: nowrap;
+        }
+
+        kbd {
+            font: inherit;
+        }
+
+        footer kbd {
+            display: grid;
+            place-items: center;
+            min-width: var(--key);
+            height: var(--key);
+            border: 1px solid #ffffff99;
+            border-radius: 4px;
+        }
+
+        .shortcuts {
+            grid-template-columns: 10.5em auto;
+            column-gap: 2em;
+        }
+
+        .shortcuts span:nth-child(odd) kbd {
+            width: 3.8em;
+        }
+
+        .arrows {
+            grid-template-columns: 1fr var(--key) 1fr;
+        }
+
+        .arrows kbd {
+            font-size: calc(var(--key) * .7);
+        }
+
+        .arrows .up, .arrows .down {
+            grid-column: 2;
+            flex-direction: column;
+            gap: var(--gap);
+        }
+
+        .arrows .up {
+            flex-direction: column-reverse;
+        }
+
+        .arrows .left, .arrows .right {
+            height: var(--key);
+        }
+
+        .arrows .left {
+            grid-column: 1;
+            flex-direction: row-reverse;
+        }
+
+        #credit {
+            position: absolute;
+            bottom: 2%;
+            width: 100%;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        #credit a {
+            color: inherit;
+        }
+
+        @media (max-width: 800px) {
+            header {
+                gap: 12px;
+                font-size: 14px;
+            }
+
+            #times {
+                padding-left: 12px;
+            }
+
+            #split {
+                max-width: 160px;
+            }
+
+            footer {
+                gap: 4vw;
+                font-size: clamp(12px, 1.7vw, 14px);
+            }
+        }
+
+        @media (max-width: 650px) {
+            #courseInfo {
+                width: 64%;
+            }
+
+            #message {
+                position: static;
+                margin-top: 8px;
+                text-align: left;
+                font-size: 16px;
+            }
+
+            .detail {
+                display: none;
+            }
+
+            #credit {
+                font-size: 11px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            header {
+                flex-wrap: wrap;
+                align-content: center;
+                row-gap: 4px;
+            }
+
+            #times {
+                width: 100%;
+                justify-content: space-between;
+                padding-left: 0;
+                border-left: none;
+            }
+
+            footer {
+                --key: min(7vw, 4dvh, 32px);
+                font-size: clamp(12px, 3.4vw, 14px);
+            }
+
+            .shortcuts {
+                grid-template-columns: 10.5em;
+            }
+
+            .shortcuts kbd {
+                width: 3.8em;
+                height: min(3dvh, 26px);
+            }
+        }
+
+        @media (max-height: 500px) {
+            header {
+                height: 44px;
+            }
+
+            #courseInfo {
+                top: 50px;
+            }
+
+            #split, #message {
+                margin-top: 2px;
+            }
+
+            footer {
+                --key: max(15px, 4.5dvh);
+                --gap: 1px;
+                height: 18dvh;
+                font-size: clamp(11px, 3.1dvh, 12px);
+            }
+
+            .arrows kbd {
+                border-radius: 2px;
+                font-size: calc(var(--key) * .85);
+            }
+
+            .shortcuts kbd {
+                height: min(6dvh, 26px);
+            }
+        }
+
+        @media (max-width: 520px) and (max-height: 500px) {
+            header {
+                row-gap: 1px;
+                font-size: 12px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .shortcuts kbd {
+                height: 3.8dvh;
+            }
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+    </style>
 </head>
 <body>
-<canvas aria-label="Corgi agility course. Press Space to start and jump. Turn with the left and right arrows. Follow the numbered course in order. M opens the map. Jump bars and hoops, traverse ramps and tunnels, and alternate sides at the poles."></canvas>
-<header>
-    <h1>Corgi Park</h1>
-    <button id="mapButton" title="Course map (M)">Map</button>
-    <span id="score"></span>
-    <button id="reset" aria-label="Restart" title="Restart (R)">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>
-    </button>
-</header>
-<div id="message" role="status"></div>
-<div id="target"></div>
-<div id="credit" hidden>Adapted from <a href="https://commons.wikimedia.org/wiki/File:AgilityCoursemapForPhotosInArticle.gif" target="_blank" rel="noopener">Elf &amp; Red Act’s map</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a></div>
-<footer id="controls">
-    <button id="left" aria-label="Turn left"><kbd>←</kbd></button>
-    <button id="right" aria-label="Turn right"><kbd>→</kbd></button>
-    <span class="label">Turn</span>
-    <button id="action"></button>
-</footer>
-<script src="corgi.js"></script>
-<script src="layout.js"></script>
-<script src="course.js"></script>
-<script src="park.js"></script>
+    <canvas aria-label="Corgi agility course. Follow the numbered course in order. Jump bars and hoops, traverse ramps and tunnels, and alternate sides at the poles." aria-describedby="guide"></canvas>
+    <header>
+        <h1>Corgi Park</h1>
+        <span id="pace"><span class="detail">Speed </span><b id="speed"></b> ft/s</span>
+        <span id="mapHint" hidden><kbd>M</kbd> / <kbd>Esc</kbd> Close<span class="detail"> map</span></span>
+        <span id="score"><b id="cleared"></b> / <span id="total"></span><span class="detail"> cleared</span></span>
+        <div id="times">
+            <span>Time <b id="time" role="timer" aria-label="Run time">0:00.00</b></span>
+            <span><span id="bestLabel">Best</span> <b id="bestTime">—</b></span>
+        </div>
+    </header>
+    <div id="courseInfo">
+        <div id="target"></div>
+        <div id="split" role="status" hidden>
+            <span id="splitTime"></span>
+            <span id="delta"></span>
+        </div>
+        <div id="message" role="status"></div>
+    </div>
+    <div id="credit" hidden>Adapted from <a href="https://commons.wikimedia.org/wiki/File:AgilityCoursemapForPhotosInArticle.gif" target="_blank" rel="noopener">Elf &amp; Red Act’s map</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a></div>
+    <footer id="guide" aria-label="Keyboard controls">
+        <div class="shortcuts">
+            <span><kbd>Space</kbd> <span id="spaceLabel">Start / jump</span></span>
+            <span><kbd>M</kbd> Map</span>
+            <span><kbd>Esc</kbd> Pause</span>
+            <span><kbd>R</kbd> Restart</span>
+        </div>
+        <div class="arrows">
+            <span class="up"><kbd role="img" aria-label="Up arrow">↑</kbd> Faster</span>
+            <span class="left"><kbd role="img" aria-label="Left arrow">←</kbd> Left</span>
+            <span class="down"><kbd role="img" aria-label="Down arrow">↓</kbd> Slower</span>
+            <span class="right"><kbd role="img" aria-label="Right arrow">→</kbd> Right</span>
+        </div>
+    </footer>
+    <script src="corgi.js"></script>
+    <script src="layout.js"></script>
+    <script src="course.js"></script>
+    <script src="park.js"></script>
 </body>
 </html>

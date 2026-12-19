@@ -5,19 +5,31 @@ const wrap = angle => Math.atan2(Math.sin(angle),Math.cos(angle));
 // Each run owns its controls, clock and progress. Call action to start,
 // jump, resume or replay. Pass both presses and releases to steer, even if
 // they fall between frames. view() snapshots share only station geometry.
-function createRun(layout) {
+function createRun(layout,savedSplits) {
     const {radius,poles,weaveOffset,equipment,route,start} = layout;
     const chute = equipment.find(o=>o.type==="Chute");
     const chuteHeight = 2.1, chuteDrop = 1.84;
     const jumpDuration = .94, stopDuration = .36;
-    const normalSpeed = 7.2;
+    const speeds = [2.4,3.6,4.8,6,7.2,8.4,9.6,10.8,12,13.2,14.4]; // feet per second
+    const defaultSpeed = 4.8, weaveSpeed = 2.12, lateTurnSpeed = 1.55;
+    // Only the automatic slowdown scales time. Faster runs through the poles
+    // should earn shorter splits at every approach speed.
+    const weaveTimeScale = weaveSpeed/defaultSpeed;
+    const maxJumpSpeed = 9.6;
 
     const held = new Set();
     const onDeck = new Set();
     const completedStations = new Set();
+    // Keep one complete run as the reference. Compare at display precision
+    // so identical hundredths always count as a tie.
+    const splits = [];
+    let best = Array.isArray(savedSplits) && savedSplits.length===route.length &&
+        savedSplits.every((time,i)=>Number.isSafeInteger(time) && time>(savedSplits[i-1]??0))
+        ? savedSplits.slice() : [];
+    let elapsed,splitDelta,newBest;
     let state,cleared,cue,feedback,notice;
-    let entered,passed,nextSide,lane,seesawTilt,tableTime;
-    let x,z,heading,turnRate,runSpeed,distance,camera,weaveView;
+    let entered,passed,nextSide,lane,weavePace,seesawTilt,tableTime;
+    let x,z,heading,turnRate,speedIndex,runSpeed,distance,camera,weaveView;
     let ground,floorHeight,fallSpeed,slope,jumpTime,stopTime;
 
     // Each cross-section is pinned to the ground along its sides. The first
@@ -65,7 +77,13 @@ function createRun(layout) {
         distance = turnRate = jumpTime = ground = cleared = notice = 0;
         floorHeight = fallSpeed = slope = tableTime = 0;
         stopTime = 0;
-        runSpeed = normalSpeed;
+        elapsed = 0;
+        splits.length = 0;
+        splitDelta = null;
+        newBest = false;
+        speedIndex = speeds.indexOf(defaultSpeed);
+        runSpeed = speeds[speedIndex];
+        weavePace = 1;
         weaveView = 0;
         heading = camera = start.heading;
         x = start.x;
@@ -100,9 +118,29 @@ function createRun(layout) {
             return;
         }
         held.add(side);
-        // A complete key or pointer tap can occur between animation frames.
+        // A complete key tap can occur between animation frames.
         if (state==="running" && entered && route[cleared].station.type==="Weave")
             lane = side==="right" ? 1 : -1;
+    }
+
+    // Switch the controls, display and clock together as the dog slows for
+    // the first pole. Steering still switches only after crossing it.
+    function inWeaveZone() {
+        const o = route[cleared]?.station;
+        if (state==="ready" || o?.type!=="Weave") return false;
+        if (entered) return true;
+        const [u,v] = o.local(x,z);
+        return Math.abs(u)<3 && v>=poles[0]-3 && v<poles[0] && Math.cos(heading-o.angle)>.35;
+    }
+
+    function changeSpeed(steps) {
+        if (state==="paused" || cleared===route.length) return;
+        if (inWeaveZone()) {
+            weavePace = clamp(weavePace+steps*.25,.5,2);
+            return;
+        }
+        speedIndex = clamp(speedIndex+steps,0,speeds.length-1);
+        if (state==="ready") runSpeed = speeds[speedIndex];
     }
 
     function pause() {
@@ -117,21 +155,31 @@ function createRun(layout) {
 
     function clearStation() {
         const {station} = route[cleared];
+        const time = Math.round(elapsed*100);
+        splits.push(time);
+        splitDelta = best.length ? time-best[cleared] : null;
         leaveStation();
         cleared++;
+        if (cleared===route.length && (splitDelta===null || splitDelta<0)) {
+            best = splits.slice();
+            newBest = true;
+        }
         feedback = cleared+" · "+station.type+" cleared!";
         if (!route.slice(cleared).some(visit=>visit.station===station)) completedStations.add(station);
         notice = .85;
     }
 
-    // Scoring the last bar happens in flight. Finish the arc before braking.
+    // Above a normal run, advance the arc and braking by distance so even
+    // a late jump at top speed lands and stops inside the far fence.
     function finishRun(dt) {
-        const flight = Math.min(dt,jumpTime);
+        const speed = Math.min(runSpeed,maxJumpSpeed);
+        const elapsed = dt*(runSpeed/speed);
+        const flight = Math.min(elapsed,jumpTime);
         jumpTime -= flight;
         const before = stopTime;
-        stopTime = Math.min(stopDuration,stopTime+(dt-flight));
-        const speed = runSpeed*(1-(before+stopTime)/(2*stopDuration));
-        const step = flight*runSpeed+(stopTime-before)*speed;
+        stopTime = Math.min(stopDuration,stopTime+(elapsed-flight));
+        const brakingSpeed = speed*(1-(before+stopTime)/(2*stopDuration));
+        const step = flight*speed+(stopTime-before)*brakingSpeed;
         x += Math.sin(heading)*step;
         z += Math.cos(heading)*step;
         distance += step;
@@ -192,7 +240,9 @@ function createRun(layout) {
                 notice=1.1;
                 feedback="Other direction";
             }
-            return v*dir<0 && Math.abs(v)<5.4 && !jumpTime ? "Jump!" : "";
+            // Cue the jump by time to the bar, including angled approaches.
+            const closingSpeed = Math.min(runSpeed,maxJumpSpeed)*Math.cos(heading-o.angle)*dir;
+            return v*dir<0 && Math.abs(v)<closingSpeed*.75 && !jumpTime ? "Jump!" : "";
         }
         if (o.type==="Table") {
             if (side<1.85 && Math.abs(v)<1.85 && !jumpTime) {
@@ -215,6 +265,8 @@ function createRun(layout) {
 
     function simulate(dt) {
         if (cleared===route.length) return finishRun(dt);
+        const slowMotion = inWeaveZone();
+        elapsed += slowMotion ? dt*weaveTimeScale : dt;
         if (tableTime>0) {
             tableTime = Math.max(0,tableTime-dt);
             if (!tableTime) clearStation();
@@ -223,9 +275,8 @@ function createRun(layout) {
         const px = x, pz = z;
         const o = route[cleared].station;
         const [u,v] = o.local(x,z);
-        const weaving = o.type==="Weave" && entered;
-        const approaching = o.type==="Weave" && Math.abs(u)<3 && v>=poles[0]-3 &&
-            v<poles[0] && Math.cos(heading-o.angle)>.35;
+        const weaving = slowMotion && entered;
+        if (!slowMotion) weavePace = 1;
         const input = Number(held.has("right"))-Number(held.has("left"));
         if (weaving) {
             // A tap selects a side until the next pole. Aim a short distance
@@ -249,7 +300,7 @@ function createRun(layout) {
         }
         // Give a late turn room to finish without stopping forward travel.
         const turningLate = weaving && poles[passed]-v<1.25 && u*nextSide<0;
-        const speed = turningLate ? 1.55 : weaving || approaching ? 2.12 : normalSpeed;
+        const speed = slowMotion ? (turningLate ? lateTurnSpeed : weaveSpeed)*weavePace : speeds[speedIndex];
         runSpeed += (speed-runSpeed)*(1-Math.exp(-(weaving ? 24 : 10)*dt));
         const step = dt*runSpeed;
         x += Math.sin(heading)*step;
@@ -267,7 +318,7 @@ function createRun(layout) {
         weaveView += (Number(weaving)-weaveView)*(1-Math.exp(-7*dt));
         const look = weaving ? o.angle : heading;
         camera += wrap(look-camera)*(1-Math.exp(-8*dt));
-        jumpTime = Math.max(0,jumpTime-dt);
+        jumpTime = Math.max(0,jumpTime-Math.max(dt,step/maxJumpSpeed));
         notice = Math.max(0,notice-dt);
         const previousGround = ground;
         ground = 0;
@@ -304,6 +355,8 @@ function createRun(layout) {
         const visit = route[cleared];
         return {
             state,cleared,message:message(),holding:tableTime>0,
+            speed:inWeaveZone() ? weaveSpeed*weavePace : speeds[speedIndex],
+            time:Math.round(elapsed*100),splits:splits.slice(),splitDelta,bestTime:best.at(-1)??null,newBest,
             steering:{left:held.has("left"),right:held.has("right")},
             camera:{angle:camera,weave:weaveView},
             target:visit ? {...visit,entered,passed,nextSide} : null,
@@ -318,7 +371,7 @@ function createRun(layout) {
     }
 
     reset();
-    return {action,steer,pause,reset,advance,view};
+    return {action,steer,changeSpeed,pause,reset,advance,view};
 }
 
 if (typeof module!=="undefined") module.exports = {createRun};

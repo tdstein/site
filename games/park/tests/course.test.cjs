@@ -71,24 +71,34 @@ test("The full mapped route can be completed with steering and jumps alone",()=>
     runTo(72.22,27.38,.4);
     runTo(84.75,10.58,.4,16);
     assert.ok(run.view().dog.lift>.67);
+    const winningTime=run.view().time;
     for(let i=0;i<160;i++) run.advance(tick);
     const finish=run.view();
     assert.equal(finish.dog.lift,0);
     assert.equal(finish.state,"done");
     assert.equal(finish.message,"Course complete!");
     assert.equal(finish.completedStations.size,15);
+    assert.equal(finish.time,winningTime);
+    assert.equal(finish.bestTime,winningTime);
+    assert.equal(finish.splits.length,16);
+    assert.ok(finish.splits.every((time,i)=>time>(finish.splits[i-1]??0)));
     run.action();
     assert.equal(run.view().cleared,0);
     assert.equal(run.view().state,"running");
+    assert.equal(run.view().time,0);
+    assert.equal(run.view().bestTime,winningTime);
+    assert.equal(run.view().newBest,false);
 });
 
 // Short routes use the mapped equipment with a starting pose near one visit.
 // No run needs to be moved or given credit after play starts.
-function startAt(number,along,{across=0,reverse=false,first=number}={}) {
+function startAt(number,along,{across=0,reverse=false,first=number,speedSteps=2}={}) {
     const {station}=route[number-1];
     const [x,,z]=station.world(across,0,along);
     const start={x,z,heading:station.angle+(reverse ? Math.PI : 0)};
     const run=createRun({...layout,start,route:route.slice(first-1)});
+    // The timed obstacle checks below default to 7.2 ft/s.
+    run.changeSpeed(speedSteps);
     run.action();
     return run;
 }
@@ -165,6 +175,77 @@ test("Off-centre chute runs lift only nearby fabric and reset cleanly",()=>{
     assert.deepEqual(outside.view().ribs,resting);
 });
 
+test("The weave can speed up and slow down even after a top-speed approach",()=>{
+    function pace(steps) {
+        const run=startAt(12,poles[0]-3.5,{across:.7,speedSteps:8});
+        for(let i=0;i<240 && !run.view().target.entered;i++) run.advance(tick);
+        const entry=run.view();
+        assert.equal(entry.target.passed,1);
+        assert.ok(entry.speed<14.4);
+        run.changeSpeed(steps);
+        advanceTicks(run,24);
+        const {speed,dog}=run.view();
+        return {speed,distance:dog.distance-entry.dog.distance};
+    }
+    const slower=pace(-1), normal=pace(0), faster=pace(1);
+    assert.ok(slower.speed<normal.speed && normal.speed<faster.speed);
+    assert.ok(slower.distance<normal.distance && normal.distance<faster.distance);
+    assert.equal(pace(-20).speed,normal.speed/2);
+    assert.equal(pace(20).speed,normal.speed*2);
+});
+
+test("The slow-motion clock stays fixed across approach speeds and weave adjustments",()=>{
+    for(const speedSteps of [-2,0,8]) {
+        const run=startAt(12,poles[0]-2.5,{across:.7,speedSteps});
+        const entry=run.view().speed;
+        run.changeSpeed(1);
+        advanceTicks(run,60);
+        assert.equal(run.view().target.entered,false);
+        assert.equal(run.view().time,22);
+
+        advanceTicks(run,60);
+        assert.equal(run.view().target.passed,1);
+        assert.ok(run.view().speed>entry);
+        assert.equal(run.view().time,44);
+
+        run.changeSpeed(-3);
+        advanceTicks(run,30);
+        assert.ok(run.view().speed<entry);
+        assert.equal(run.view().time,55);
+    }
+});
+
+test("Faster weaves earn shorter splits and normal time resumes after the last pole",()=>{
+    function weave(steps) {
+        const run=startAt(12,poles[0]-3.5,{across:-.7});
+        const cruise=run.view().speed;
+        let last=0;
+        for(let i=0;i<3600;i++) {
+            const {cleared,target}=run.view();
+            if(cleared) break;
+            if(target.passed>last) {
+                last=target.passed;
+                if(last===1) run.changeSpeed(steps);
+                advanceTicks(run,18); // Tap 150 ms after each pole.
+                const side=target.nextSide<0 ? "left" : "right";
+                run.steer(side,true);
+                run.steer(side,false);
+            }
+            run.advance(tick);
+        }
+        const exit=run.view();
+        assert.equal(exit.cleared,1);
+        assert.equal(exit.speed,cruise);
+        assert.deepEqual(exit.splits,[exit.time]);
+        advanceTicks(run,60);
+        assert.equal(run.view().time,exit.time+50);
+        return exit.splits[0];
+    }
+    const normal=weave(0);
+    assert.ok(weave(4)<normal*.65);
+    assert.ok(weave(-2)>normal*1.5);
+});
+
 test("Weave accepts short alternating presses without snapping at a pole",()=>{
     const run=startAt(12,poles[0]-.1,{across:.7});
     let last=0,ticks=0,turn=0;
@@ -189,15 +270,19 @@ test("Weave accepts short alternating presses without snapping at a pole",()=>{
 
 test("A missed weave releases steering and restores running speed",()=>{
     const run=startAt(12,poles[0]-.1,{across:-.7});
-    advanceTicks(run,125);
+    advanceTicks(run,12);
+    run.changeSpeed(1);
+    advanceTicks(run,113);
     const miss=run.view();
     assert.equal(miss.target.passed,0);
     assert.equal(miss.target.entered,false);
     assert.equal(miss.target.nextSide,0);
+    assert.equal(miss.speed,7.2);
     assert.match(miss.message,/retry|circle back/i);
     run.steer("right",true);
     advanceTicks(run,60);
-    const {dog}=run.view();
+    const {dog,time}=run.view();
+    assert.equal(time,miss.time+50);
     assert.ok(dog.distance-miss.dog.distance>2.5,"stuck at weave speed");
     assert.ok(wrap(dog.heading-miss.target.station.angle)>.65);
 });
@@ -253,6 +338,19 @@ test("Final jump lands before completion and replay",()=>{
     }
 });
 
+test("A late jump at top speed finishes inside the fence and replay resets speed",()=>{
+    const run=startAt(16,-1.5,{speedSteps:8});
+    assert.equal(run.view().speed,14.4);
+    run.action();
+    advanceTicks(run,120);
+    const {state,dog}=run.view();
+    assert.equal(state,"done");
+    assert.equal(dog.lift,0);
+    assert.ok(dog.z>route[15].station.z && dog.z<layout.radius);
+    run.action();
+    assert.equal(run.view().speed,4.8);
+});
+
 test("Two runs on the same course have independent seesaws and progress",()=>{
     const first=startAt(6,-7);
     const second=startAt(6,-7);
@@ -302,6 +400,7 @@ test("The pause table only counts playing time and prevents jumping",()=>{
     assert.equal(run.view().message,"Hold · 1");
     assert.equal(run.view().dog.distance,hold.dog.distance);
     advanceTicks(run,100);
+    assert.equal(run.view().time,hold.time+500);
     assert.equal(run.view().cleared,1);
     assert.equal(run.view().holding,false);
 });

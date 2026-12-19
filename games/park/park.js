@@ -1,6 +1,14 @@
 "use strict";
 const {radius,poles,weaveOffset,cones,equipment,route} = parkLayout;
-const run = createRun(parkLayout);
+const bestKey = "corgiPark.bestSplits.v1";
+function loadBest() {
+    try {
+        return JSON.parse(localStorage.getItem(bestKey));
+    } catch {
+        return null;
+    }
+}
+const run = createRun(parkLayout,loadBest());
 const canvas = document.querySelector("canvas");
 const ctx = canvas.getContext("2d");
 const style = getComputedStyle(document.documentElement);
@@ -28,49 +36,65 @@ function toggleMap() {
     expanded = !expanded;
     run.steer("left",false);
     run.steer("right",false);
-    $("mapButton").textContent = expanded ? "Close" : "Map";
-    $("credit").hidden = !expanded;
-    $("message").hidden = $("target").hidden = expanded;
-    $("controls").hidden = expanded;
+    $("mapHint").hidden = $("credit").hidden = !expanded;
+    $("courseInfo").hidden = expanded;
+    $("pace").hidden = $("guide").hidden = expanded;
+}
+function formatTime(time) {
+    const minutes = Math.floor(time/6000);
+    const seconds = String(Math.floor(time/100)%60).padStart(2,"0");
+    return minutes+":"+seconds+"."+String(time%100).padStart(2,"0");
+}
+function comparison(delta) {
+    if (delta===null) return "";
+    if (!delta) return "Even with best";
+    return (Math.abs(delta)/100).toFixed(2)+"s "+(delta<0 ? "ahead" : "behind");
 }
 let displayed;
+$("total").textContent = route.length;
 function hud(view) {
-    const {state,cleared,target,message,steering} = view;
+    const {state,cleared,target,message,speed} = view;
+    const {time,splits,splitDelta,bestTime,newBest} = view;
     const before = displayed;
     displayed = view;
+    if (before?.time!==time) $("time").textContent = formatTime(time);
+    if (before?.bestTime!==bestTime) {
+        $("bestTime").textContent = bestTime===null ? "—" : formatTime(bestTime);
+        if (newBest) {
+            try {
+                localStorage.setItem(bestKey,JSON.stringify(splits));
+            } catch {
+                $("bestLabel").textContent = "Session best";
+            }
+        }
+    }
     if (before?.cleared!==cleared) {
         $("target").textContent = target ? (cleared+1)+" · "+target.station.type : "";
-        $("score").innerHTML = '<b>'+cleared+'</b><span> / '+route.length+'</span> cleared';
+        $("cleared").textContent = cleared;
+        $("split").hidden = !cleared;
+        $("splitTime").textContent = cleared ? "Split "+cleared+" · "+formatTime(splits.at(-1)) : "";
+        $("delta").textContent = comparison(splitDelta);
+        $("delta").classList.toggle("ahead",splitDelta<0);
     }
-    if (before?.message!==message) $("message").textContent = message;
-    for (const side of ["left","right"]) {
-        if (before?.steering[side]!==steering[side])
-            $(side).classList.toggle("active",steering[side]);
+    if (before?.speed!==speed) $("speed").textContent = speed.toFixed(1);
+    if (before?.message!==message) {
+        $("message").textContent = state==="done" && newBest ? "New best! "+formatTime(time) : message;
     }
-    if (before?.state!==state || before?.cleared!==cleared)
-        $("action").disabled = state==="running" && !target;
-    if (before?.state===state) return;
-    $("action").dataset.state = state;
-    $("action").innerHTML = {
-        ready:"<kbd>Space</kbd> Start", running:"<kbd>Space</kbd> Jump",
-        paused:"▶ &nbsp; Resume", done:"↻ &nbsp; Run again"
+    if (before?.state!==state) $("spaceLabel").textContent = {
+        ready:"Start / jump", running:"Jump", paused:"Resume", done:"Run again"
     }[state];
-    $("action").style.background = state==="running" ? "transparent" : "";
-    $("action").style.color = state==="running" ? "white" : "";
-}
-function action() {
-    if (expanded) return toggleMap();
-    run.action();
 }
 window.addEventListener("blur",run.pause);
 document.addEventListener("visibilitychange",()=>{ if(document.hidden) run.pause(); });
 window.addEventListener("keydown",e=>{
     if (e.metaKey || e.altKey || e.ctrlKey) return;
-    if (["Space","ArrowLeft","ArrowRight"].includes(e.code)) e.preventDefault();
+    if (["Space","ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.code)) e.preventDefault();
+    if (!expanded && e.code==="ArrowUp") return run.changeSpeed(1);
+    if (!expanded && e.code==="ArrowDown") return run.changeSpeed(-1);
     if (e.repeat) return;
     if (e.code==="KeyM" || (expanded && e.code==="Escape")) return toggleMap();
     if (expanded) return;
-    if (e.code==="Space") action();
+    if (e.code==="Space") run.action();
     if (e.code==="KeyR") run.reset();
     if (e.code==="Escape") run.pause();
     if (e.code==="ArrowLeft") run.steer("left",true);
@@ -80,25 +104,6 @@ window.addEventListener("keyup",e=>{
     if (e.code==="ArrowLeft") run.steer("left",false);
     if (e.code==="ArrowRight") run.steer("right",false);
 });
-for (const side of ["left","right"]) {
-    const button = $(side);
-    button.onpointerdown = e=>{
-        button.setPointerCapture(e.pointerId);
-        run.steer(side,true);
-    };
-    button.onlostpointercapture = ()=>run.steer(side,false);
-}
-$("mapButton").onclick = toggleMap;
-$("reset").onclick = ()=>{
-    if (expanded) toggleMap();
-    run.reset();
-};
-$("action").onclick = action;
-canvas.onclick = e=>{
-    const [u,v,r] = mapBounds();
-    if (expanded || (Math.abs(e.clientX-u)<r && Math.abs(e.clientY-v)<r)) toggleMap();
-    else action();
-};
 hud(run.view());
 
 function path(points,color,weight=1,fill) {
