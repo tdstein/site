@@ -30,7 +30,9 @@ jobs:
         run: |
           mkdir -p _site/games/park
           cp index.html CNAME _site/
-          cp games/park/index.html games/park/*.js _site/games/park/
+          cp games/park/*.js _site/games/park/
+          # Give each release fresh script URLs even when the CDN caches JavaScript longer than HTML.
+          sed "/<script src=/s/[.]js/.js?v=$GITHUB_SHA/" games/park/index.html > _site/games/park/index.html
       - uses: actions/upload-pages-artifact@v5.0.1
       - uses: actions/deploy-pages@v5.0.1
         id: deployment
